@@ -79,7 +79,7 @@
         button, .node-card { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
         .embedded #map-viewport { touch-action: pan-y; }   /* nhúng trong Notion: vuốt dọc vẫn cuộn được trang */
         /* Notion trên điện thoại đặt nút ••• ở góc phải trên của khung nhúng: chừa chỗ cho nó */
-        @media (pointer: coarse) { .embedded #topbar { padding-right: 38px; } .embedded .filter-btn .more { display: none; } }
+        @media (pointer:coarse),(max-width:600px){ .embedded #topbar { padding-right: 38px; } .embedded .filter-btn .more { display: none; } }
         .node-badge { position: absolute; top: -9px; right: 10px; background: #2a1140; }
         .filter-btn { white-space: nowrap; }
         #legend-body { max-height: calc(100dvh - 150px); overflow-y: auto; }

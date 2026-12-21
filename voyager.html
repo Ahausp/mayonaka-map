@@ -41,7 +41,7 @@ button,input,select{font-family:inherit}
 .sm-only,.panelBtn,.panelClose,.sideLegend{display:none}
 #space{touch-action:none}
 .embedded #space{touch-action:pan-y}            /* nhúng trong Notion: vuốt dọc vẫn cuộn được trang */
-@media(pointer:coarse){.embedded header{padding-right:46px}}   /* chừa chỗ cho nút ••• của Notion */
+@media (pointer:coarse),(max-width:600px){.embedded header{padding-right:46px}}   /* chừa chỗ cho nút ••• của Notion */
 .zoomCtl,.camMode{bottom:calc(var(--tl,58px) + 25px)}
 .textureLoading{position:absolute;left:18px;top:46px;margin:0;pointer-events:none;transition:opacity .6s}.textureLoading.done{opacity:0}
 #side{overscroll-behavior:contain}

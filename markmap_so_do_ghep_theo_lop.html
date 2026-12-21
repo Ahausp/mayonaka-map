@@ -4,7 +4,7 @@
 <style>
 html,body{margin:0;height:100%;background:#fff;font-family:Arial,sans-serif}
 #mm{position:absolute;left:0;top:24px;width:100%;height:calc(100% - 24px);display:block}
-.embedded .hint{text-align:left!important}
+.embedded .hint{text-align:left!important;right:46px!important}
 .hint{position:fixed;right:8px;left:8px;top:6px;font:12px Arial,sans-serif;color:#777;text-align:right;pointer-events:none}
 .markmap-node circle{cursor:pointer}.markmap-node{-webkit-tap-highlight-color:transparent}
 #tools{position:fixed;left:8px;bottom:calc(8px + env(safe-area-inset-bottom));display:flex;gap:6px}
@@ -20,8 +20,8 @@ const data = {"content": "Chap 50: bốn phương án Apollo", "children": [{"co
 const COLORS = ["#264653","#e76f51","#2a9d8f","#d39e00","#6a4c93"];
 let EMBED = false; try { EMBED = window.self !== window.top; } catch (_) { EMBED = true; }
 const touch = matchMedia("(pointer:coarse)").matches;
-document.getElementById("hint").textContent = touch ? EMBED ? "Chạm nhánh để mở/gập · hai ngón để kéo, phóng" : "Chạm nhánh để mở/gập · chụm để phóng to" : "Bấm chấm tròn để gập/mở · kéo để di chuyển · cuộn để phóng to";
-document.documentElement.classList.toggle("embedded", EMBED && touch);
+document.getElementById("hint").textContent = touch ? EMBED ? "Chạm nhánh để mở/gập · hai ngón để kéo, phóng" : "Chạm nhánh để mở/gập · chụm để phóng to" : innerWidth <= 600 ? "Bấm chấm để gập/mở · kéo · cuộn để phóng to" : "Bấm chấm tròn để gập/mở · kéo để di chuyển · cuộn để phóng to";
+document.documentElement.classList.toggle("embedded", EMBED && (touch || innerWidth <= 600));
 let mm, narrow = null;
 const isNarrow = () => innerWidth < 560;
 // Khung hẹp: chữ xuống dòng sớm hơn và chỉ mở bốn nhánh chính, nên chữ vẫn đủ to để đọc
