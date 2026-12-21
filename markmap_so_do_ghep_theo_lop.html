@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Markmap: sơ đồ ghép theo lớp</title>
+<style>
+html,body{margin:0;height:100%;background:#fff;font-family:Arial,sans-serif}
+#mm{position:absolute;left:0;top:24px;width:100%;height:calc(100% - 24px);display:block}
+.embedded .hint{text-align:left!important}
+.hint{position:fixed;right:8px;left:8px;top:6px;font:12px Arial,sans-serif;color:#777;text-align:right;pointer-events:none}
+.markmap-node circle{cursor:pointer}.markmap-node{-webkit-tap-highlight-color:transparent}
+#tools{position:fixed;left:8px;bottom:calc(8px + env(safe-area-inset-bottom));display:flex;gap:6px}
+#tools button{min-width:38px;height:36px;padding:0 10px;border:1px solid #d5dae4;border-radius:10px;background:#fff;color:#264653;font:600 13px Arial,sans-serif;cursor:pointer;touch-action:manipulation}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/markmap-view@0.18.12/dist/browser/index.js"></script>
+</head><body><svg id="mm"></svg><div class="hint" id="hint"></div><div id="tools"><button id="all">Mở hết</button><button id="fit" aria-label="Vừa khung">Vừa khung</button></div>
+<script>
+const { Markmap, deriveOptions, globalCSS } = window.markmap;
+const st = document.createElement("style"); st.textContent = globalCSS; document.head.appendChild(st);
+const data = {"content": "Chap 50: bốn phương án Apollo", "children": [{"content": "EOR · Rikka (ghép ở quỹ đạo Trái Đất)", "children": [{"content": "Lớp gốc: bài hát (ch17), tên bản nhạc LIY (ch29)", "children": []}, {"content": "Valentine: trong trường, lén trao dưới mắt thầy, hiệu ứng cầu treo", "children": []}, {"content": "Lớp tiếp theo: ?", "children": []}]}, {"content": "LSR · Nene (ghép trên bề mặt Mặt Trăng)", "children": [{"content": "Lớp gốc: phòng 831 (ch36), hôn gián tiếp (ch44)", "children": []}, {"content": "Valentine: nhà xe của trường, tự tay đút, bị tưởng là hôn", "children": []}, {"content": "Lớp tiếp theo: ?", "children": []}]}, {"content": "DA · Iko (phóng thẳng, không ghép)", "children": [{"content": "Lớp gốc: bị tưởng là diễn (ch21), 好き ở Osaka (ch96)", "children": []}, {"content": "Valentine: quán ăn, bỏ lớp Ikon, trao thẳng", "children": []}, {"content": "Lớp tiếp theo: ?", "children": []}]}, {"content": "LOR · Shinobu (tách ra rồi gặp lại · được chọn)", "children": [{"content": "Lớp gốc: loại trừ + mô típ đồng phạm (ch10, ch88)", "children": []}, {"content": "Valentine: lúc rời nhà Shinobu, tách rồi gặp lại ngoài khung tranh", "children": []}, {"content": "Lớp tiếp theo: ?", "children": []}, {"content": "Chỗ yếu: chưa nói ILY; tách rồi gặp lại mới xuất hiện một lần", "children": []}]}]};
+const COLORS = ["#264653","#e76f51","#2a9d8f","#d39e00","#6a4c93"];
+let EMBED = false; try { EMBED = window.self !== window.top; } catch (_) { EMBED = true; }
+const touch = matchMedia("(pointer:coarse)").matches;
+document.getElementById("hint").textContent = touch ? EMBED ? "Chạm nhánh để mở/gập · hai ngón để kéo, phóng" : "Chạm nhánh để mở/gập · chụm để phóng to" : "Bấm chấm tròn để gập/mở · kéo để di chuyển · cuộn để phóng to";
+document.documentElement.classList.toggle("embedded", EMBED && touch);
+let mm, narrow = null;
+const isNarrow = () => innerWidth < 560;
+// Khung hẹp: chữ xuống dòng sớm hơn và chỉ mở bốn nhánh chính, nên chữ vẫn đủ to để đọc
+function build(){
+  narrow = isNarrow();
+  const opts = deriveOptions({ color: COLORS, colorFreezeLevel: 2, initialExpandLevel: narrow ? 2 : -1, maxWidth: narrow ? 150 : 360, spacingHorizontal: narrow ? 26 : 60, spacingVertical: 8, paddingX: narrow ? 6 : 10 });
+  opts.autoFit = narrow; opts.fitRatio = .94; opts.duration = 300;
+  if (mm) mm.destroy(); document.getElementById("mm").innerHTML = "";
+  mm = Markmap.create("#mm", opts, JSON.parse(JSON.stringify(data)));
+  if (touch && EMBED) {      // nhúng trong Notion trên điện thoại: một ngón để cuộn trang, hai ngón để kéo sơ đồ
+    mm.zoom.filter(e => !(e.touches && e.touches.length < 2));
+    mm.svg.call(mm.zoom).style("touch-action", "pan-x pan-y");
+  }
+  document.getElementById("all").textContent = narrow ? "Mở hết" : "Gập bớt"; open = !narrow;
+}
+let open = true;
+async function setAll(v){ open = v; const walk = (n, d) => { n.payload = Object.assign({}, n.payload, { fold: !v && d >= 1 ? 1 : 0 }); (n.children || []).forEach(c => walk(c, d + 1)); }; const root = mm.state.data; walk(root, 0); await mm.setData(root, Object.assign({}, mm.options, { initialExpandLevel: -1 })); mm.fit(); document.getElementById("all").textContent = v ? "Gập bớt" : "Mở hết"; }
+document.getElementById("all").addEventListener("click", () => setAll(!open));
+document.getElementById("fit").addEventListener("click", () => mm.fit());
+// chạm vào chữ cũng mở hoặc gập nhánh, không cần nhắm trúng chấm tròn nhỏ
+document.getElementById("mm").addEventListener("click", e => {
+  if (e.target.closest("circle")) return;
+  const g = e.target.closest("g.markmap-node"); if (!g) return;
+  const d = d3.select(g).datum(); if (d && d.children && d.children.length) mm.toggleNode(d);
+});
+build();
+let t; addEventListener("resize", () => { clearTimeout(t); t = setTimeout(() => isNarrow() !== narrow ? build() : mm.fit(), 120); });
+</script></body></html>

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sơ đồ đảo chữ tiêu đề</title>
+<style>
+html,body{margin:0;background:#fff;font-family:Arial,sans-serif}
+.hint{font-size:12px;color:#888;padding:4px 8px;text-align:right}
+svg{display:block;width:100%;height:auto;margin:0 auto}
+svg text{font-family:Arial,sans-serif;pointer-events:none}
+svg .link{cursor:pointer}
+svg .link:focus-visible{outline:2px solid #14213d;outline-offset:2px}
+@media(hover:hover){svg .link:hover{stroke-width:4}}
+svg .link:active{stroke-width:4;opacity:.8}
+svg .halo{paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round}
+#out{padding:0 2px calc(8px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent}
+@media(pointer:coarse){.embedded .hint{text-align:left;padding:9px 46px 9px 8px}}
+#toast{position:fixed;left:8px;right:8px;bottom:8px;background:#14213d;color:#fff;padding:10px 12px;border-radius:8px;font-size:13px;display:none}
+#toast a{color:#e0a526;word-break:break-all}
+</style>
+<script>let EMBED0=false;try{EMBED0=window.self!==window.top}catch(_){EMBED0=true}document.documentElement.classList.toggle("embedded",EMBED0)</script>
+</head><body>
+<div class="hint">Ô viền đậm bấm được: mở trang ở tab mới</div>
+<div id="out"></div><div id="toast"></div>
+<script>
+// Hai cách xếp của cùng một sơ đồ: RONG cho PC và khung rộng, HEP cho điện thoại (chữ to hơn, đọc từ trên xuống).
+const RONG = {"w":567,"h":536,"s":[[104,0,360,63,"#ffffff","#b5487a",1.0,0,"","",0],[208,114,152,36,"#b5487a","#b5487a",1.0,0,"","",0],[0,92,189,80,"#ffffff","#b5487a",1.0,0,"","",0],[80,201,198,46,"#b5487a","#b5487a",2.6,0,"https://app.notion.com/p/3db6029a753480fd86eacb5237e19533","Mở trang: 1. Vì sao chap 126 và 127 liền nhau",0],[378,92,189,80,"#ffffff","#b5487a",1.0,0,"","",0],[320,201,138,46,"#b5487a","#b5487a",2.6,0,"https://app.notion.com/p/3db6029a753480fd86eacb5237e19533","Mở trang: 1. Vì sao chap 126 và 127 liền nhau",0],[64,276,228,97,"#ffffff","#b5487a",1.0,0,"","",0],[311,284,155,80,"#ffffff","#b5487a",1.0,0,"","",0],[122,402,324,42,"#ffffff","#b5487a",1.0,0,"","",0],[65,473,215,63,"#ffffff","#b5487a",2.6,0,"https://app.notion.com/p/3dd6029a75348097b022e96b54ce7ebe","Mở trang: Phân tích tầng nghĩa, ý nghĩa thiên văn",0],[298,473,192,63,"#ffffff","#b5487a",2.6,0,"https://app.notion.com/p/3dd6029a75348097b022e96b54ce7ebe","Mở trang: Phân tích tầng nghĩa, ý nghĩa thiên văn",0]],"t":[[116,18,0,15,0,"#000000","2 chữ ở ô đen ghép lại + 2 chữ ở ô trắng ghép lại,"],[188,35,0,15,0,"#000000","ta sẽ được kết quả như sau:"],[130,52,0,15,0,"#000000","黒白（hắc bạch） + 雨風（mưa gió）, tại sao"],[220,134,0,15,0,"#ffffff","第26話　"],[282,134,0,15,1,"#ffffff","黒"],[298,134,0,15,0,"#ffffff","風"],[314,134,0,15,1,"#ffffff","白"],[330,134,0,15,0,"#ffffff","雨"],[13,110,0,15,0,"#000000","ta được những chữ sau:"],[72,127,0,15,0,"#000000","ペイル"],[72,144,0,15,0,"#000000","ブルー"],[72,161,0,15,0,"#000000","ドット"],[151,219,0,15,0,"#ffffff","第127話"],[92,236,0,15,0,"#ffffff","'ペイル・ブルー・ドット'"],[391,110,0,15,0,"#000000","ta được những chữ sau:"],[450,127,0,15,0,"#000000","見かけ"],[464,144,0,15,0,"#000000","の"],[450,161,0,15,0,"#000000","二重星"],[361,219,0,15,0,"#ffffff","第126話"],[332,236,0,15,0,"#ffffff","'見かけの二重星'"],[92,294,0,15,0,"#000000","ghép lại nhưng loại bỏ (.),"],[78,311,0,15,0,"#000000","và tách nghĩa ra thành 2 cụm,"],[124,328,0,15,0,"#000000","ta sẽ được 2 từ:"],[133,345,0,15,0,"#000000","ブルードット"],[156,362,0,15,0,"#000000","ペイル"],[324,302,0,15,0,"#000000","tách từng nghĩa ra,"],[342,320,0,15,0,"#000000","ta sẽ được là:"],[352,336,0,15,0,"#000000","見かけ của"],[366,354,0,15,0,"#000000","二重星"],[184,419,0,15,0,"#000000","ghép lại, ta sẽ được như sau:"],[134,434,0,15,1,"#000000","ペイル"],[180,434,0,15,0,"#000000"," + ブルードット + "],[308,434,0,15,1,"#000000","見かけ"],[354,434,0,15,0,"#000000"," + の二重星"],[78,491,0,15,0,"#000000","ghép 2 chữ được in đậm lại:"],[113,508,0,15,0,"#000000","ta sẽ được chữ là"],[116,525,0,15,0,"#000000","'ペイルな見かけ'"],[312,491,0,15,0,"#000000","ghép 2 chữ ở ô trắng lại,"],[343,508,0,15,0,"#000000","ta sẽ được chữ"],[316,525,0,15,0,"#000000","'ブルードットの二重星'"]],"e":[[[284,63,284,77,284,93,284,106],"#b5487a",1.3,0,[[286,106,284,114,281,106]]],[[263,150,248,163,228,181,210,196],"#b5487a",1.3,0,[[212,198,204,201,209,194]]],[[304,150,319,163,339,181,357,196],"#b5487a",1.3,0,[[358,194,363,201,355,198]]],[[131,172,138,180,146,188,152,195],"#b5487a",1.3,0,[[155,193,158,201,150,197]]],[[178,247,178,253,178,260,178,268],"#b5487a",1.3,0,[[181,268,178,276,176,268]]],[[436,172,429,180,421,188,415,195],"#b5487a",1.3,0,[[417,197,409,201,412,193]]],[[388,247,388,256,388,266,388,276],"#b5487a",1.3,0,[[391,276,388,284,386,276]]],[[230,373,239,381,248,389,255,396],"#b5487a",1.3,0,[[258,394,262,402,254,399]]],[[346,365,334,375,322,387,311,396],"#b5487a",1.3,0,[[313,398,305,402,309,394]]],[[255,444,245,451,233,460,222,468],"#b5487a",1.3,0,[[223,471,215,473,220,466]]],[[312,444,322,451,334,460,345,468],"#b5487a",1.3,0,[[347,466,352,473,344,471]]]]};
+const HEP = {"w":344,"h":672,"s":[[2,2,340,66,"#ffffff","#b5487a",1.0,0,"","",0],[92,94,160,36,"#b5487a","#b5487a",1.0,0,"","",0],[2,152,144,102,"#ffffff","#b5487a",1.0,0,"","",0],[198,152,144,102,"#ffffff","#b5487a",1.0,0,"","",0],[2,288,164,48,"#b5487a","#b5487a",2.6,0,"https://app.notion.com/p/3db6029a753480fd86eacb5237e19533","Mở trang: 1. Vì sao chap 126 và 127 liền nhau",0],[178,288,164,48,"#b5487a","#b5487a",2.6,0,"https://app.notion.com/p/3db6029a753480fd86eacb5237e19533","Mở trang: 1. Vì sao chap 126 và 127 liền nhau",0],[2,362,164,120,"#ffffff","#b5487a",1.0,0,"","",0],[178,362,164,84,"#ffffff","#b5487a",1.0,0,"","",0],[2,510,340,48,"#ffffff","#b5487a",1.0,0,"","",0],[2,586,164,84,"#ffffff","#b5487a",2.6,0,"https://app.notion.com/p/3dd6029a75348097b022e96b54ce7ebe","Mở trang: Phân tích tầng nghĩa, ý nghĩa thiên văn",0],[178,586,164,84,"#ffffff","#b5487a",2.6,0,"https://app.notion.com/p/3dd6029a75348097b022e96b54ce7ebe","Mở trang: Phân tích tầng nghĩa, ý nghĩa thiên văn",0]],"t":[[172.0,21.9,1,13.5,0,"#000000","2 chữ ở ô đen ghép lại + 2 chữ ở ô trắng ghép lại,"],[172.0,39.9,1,13.5,0,"#000000","ta sẽ được kết quả như sau:"],[172.0,57.9,1,13.5,0,"#000000","黒白（hắc bạch） + 雨風（mưa gió）, tại sao"],[172.0,117.0,1,14,0,"#ffffff",[["第26話　",0],["黒",1],["風",0],["白",1],["雨",0]]],[74.0,172.0,1,14,0,"#000000","ta được những"],[74.0,190.0,1,14,0,"#000000","chữ sau:"],[74.0,208.0,1,14,0,"#000000","ペイル"],[74.0,226.0,1,14,0,"#000000","ブルー"],[74.0,244.0,1,14,0,"#000000","ドット"],[270.0,172.0,1,14,0,"#000000","ta được những"],[270.0,190.0,1,14,0,"#000000","chữ sau:"],[270.0,208.0,1,14,0,"#000000","見かけ"],[270.0,226.0,1,14,0,"#000000","の"],[270.0,244.0,1,14,0,"#000000","二重星"],[84.0,307.7,1,13,0,"#ffffff","第127話"],[84.0,325.7,1,13,0,"#ffffff","'ペイル・ブルー・ドット'"],[260.0,307.9,1,13.5,0,"#ffffff","第126話"],[260.0,325.9,1,13.5,0,"#ffffff","'見かけの二重星'"],[84.0,382.0,1,14,0,"#000000","ghép lại nhưng"],[84.0,400.0,1,14,0,"#000000","loại bỏ (.), và tách"],[84.0,418.0,1,14,0,"#000000","nghĩa ra thành 2 cụm,"],[84.0,436.0,1,14,0,"#000000","ta sẽ được 2 từ:"],[84.0,454.0,1,14,0,"#000000","ブルードット"],[84.0,472.0,1,14,0,"#000000","ペイル"],[260.0,382.0,1,14,0,"#000000","tách từng nghĩa ra,"],[260.0,400.0,1,14,0,"#000000","ta sẽ được là:"],[260.0,418.0,1,14,0,"#000000","見かけ của"],[260.0,436.0,1,14,0,"#000000","二重星"],[172.0,530.0,1,14,0,"#000000","ghép lại, ta sẽ được như sau:"],[172.0,548.0,1,14,0,"#000000",[["ペイル",1],[" + ブルードット + ",0],["見かけ",1],[" + の二重星",0]]],[84.0,606.0,1,14,0,"#000000","ghép 2 chữ được"],[84.0,624.0,1,14,0,"#000000","in đậm lại: ta sẽ"],[84.0,642.0,1,14,0,"#000000","được chữ là"],[84.0,660.0,1,14,0,"#000000","'ペイルな見かけ'"],[260.0,606.0,1,14,0,"#000000","ghép 2 chữ ở ô"],[260.0,624.0,1,14,0,"#000000","trắng lại, ta sẽ"],[260.0,642.0,1,14,0,"#000000","được chữ"],[260.0,660.0,1,14,0,"#000000","'ブルードットの二重星'"]],"e":[[[172,68,172.0,76.7,172.0,85.3,172,94],"#b5487a",1.3,0,[[169.0,86.0,172,94,175.0,86.0]]],[[164,130,164,200,164,238,132,288],"#b5487a",1.3,0,[[133.8,279.6,132,288,138.8,282.9]]],[[180,130,180,200,180,238,212,288],"#b5487a",1.3,0,[[205.2,282.9,212,288,210.2,279.6]]],[[74,254,74.0,265.3,74.0,276.7,74,288],"#b5487a",1.3,0,[[71.0,280.0,74,288,77.0,280.0]]],[[270,254,270.0,265.3,270.0,276.7,270,288],"#b5487a",1.3,0,[[267.0,280.0,270,288,273.0,280.0]]],[[84,336,84.0,344.7,84.0,353.3,84,362],"#b5487a",1.3,0,[[81.0,354.0,84,362,87.0,354.0]]],[[260,336,260.0,344.7,260.0,353.3,260,362],"#b5487a",1.3,0,[[257.0,354.0,260,362,263.0,354.0]]],[[84,482,84.0,491.3,84.0,500.7,84,510],"#b5487a",1.3,0,[[81.0,502.0,84,510,87.0,502.0]]],[[260,446,260.0,467.3,260.0,488.7,260,510],"#b5487a",1.3,0,[[257.0,502.0,260,510,263.0,502.0]]],[[84,558,84.0,567.3,84.0,576.7,84,586],"#b5487a",1.3,0,[[81.0,578.0,84,586,87.0,578.0]]],[[260,558,260.0,567.3,260.0,576.7,260,586],"#b5487a",1.3,0,[[257.0,578.0,260,586,263.0,578.0]]]]};
+const NGUONG = 520;   // khung hẹp hơn ngần này px thì dùng HEP
+let D, svg;
+const NS = "http://www.w3.org/2000/svg", P = 4;
+const el = (n, a, p) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
+const toast = document.getElementById("toast");
+function go(url){
+  const w = window.open(url, "_blank");
+  if (w) { try { w.opener = null; } catch (_) {} return; }
+  try { window.top.location.href = url; } catch (_) {}
+  toast.innerHTML = 'Notion chặn mở tab từ khung này. Mở trang: <a href="' + url + '" target="_blank">' + url + '</a>';
+  toast.style.display = "block"; setTimeout(() => toast.style.display = "none", 8000);
+}
+function rect(s){
+  const [x, y, w, h, fill, stroke, pw, dash, url, tip, cl] = s;
+  const r = el("rect", {x, y, width: w, height: h, rx: cl ? 8 : 6, fill: fill === "none" ? (cl ? "none" : "#ffffff") : fill, stroke, "stroke-width": pw}, svg);
+  if (dash) r.setAttribute("stroke-dasharray", "5,3");
+  if (url) { r.setAttribute("class", "link"); el("title", {}, r).textContent = tip; r.addEventListener("click", () => go(url));
+    r.setAttribute("tabindex", 0); r.setAttribute("role", "link"); r.setAttribute("aria-label", tip); r.addEventListener("keydown", ev => { if (ev.key === "Enter") go(url); }); }
+}
+function ve(data){
+D = data;
+svg = el("svg", {viewBox: (-P) + " " + (-P) + " " + (D.w + 2 * P) + " " + (D.h + 2 * P)});
+svg.style.maxWidth = Math.round((D.w + 2 * P) * 4 / 3) + "px";
+D.s.filter(s => s[10]).forEach(rect);
+D.e.forEach(([p, stroke, pw, dash, arrows]) => {
+  let d = "M" + p[0] + " " + p[1];
+  for (let i = 2; i + 5 < p.length + 1; i += 6) d += "C" + p.slice(i, i + 6).join(" ");
+  const e = el("path", {d, fill: "none", stroke, "stroke-width": pw}, svg);
+  if (dash) e.setAttribute("stroke-dasharray", "5,3");
+  arrows.forEach(a => el("polygon", {points: a.join(" "), fill: stroke, stroke}, svg));
+});
+D.s.filter(s => !s[10]).forEach(rect);
+D.t.forEach(([x, y, a, size, bold, fill, txt]) => {
+  const t = el("text", {x, y, "text-anchor": ["start", "middle", "end"][a], "font-size": size, fill}, svg);
+  if (bold) t.setAttribute("font-weight", "bold");
+  if (fill === "#555555") t.setAttribute("class", "halo");      // nhãn lớp: viền trắng để đường nối không đè lên chữ
+  if (Array.isArray(txt)) txt.forEach(([c, b]) => { const p = el("tspan", b ? {"font-weight": "bold"} : {}, t); p.textContent = c; });
+  else t.textContent = txt;
+});
+document.getElementById("out").replaceChildren(svg);
+}
+const chon = () => { const d = document.documentElement.clientWidth < NGUONG ? HEP : RONG; if (d !== D) ve(d); };
+chon(); addEventListener("resize", chon);
+</script></body></html>

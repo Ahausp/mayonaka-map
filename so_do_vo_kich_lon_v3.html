@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sơ đồ vở kịch lớn</title>
+<style>
+html,body{margin:0;background:#fff;font-family:Arial,sans-serif}
+.hint{font-size:12px;color:#888;padding:4px 8px;text-align:right}
+svg{display:block;width:100%;height:auto;margin:0 auto}
+svg text{font-family:Arial,sans-serif;pointer-events:none}
+svg .link{cursor:pointer}
+svg .link:focus-visible{outline:2px solid #14213d;outline-offset:2px}
+@media(hover:hover){svg .link:hover{stroke-width:4}}
+svg .link:active{stroke-width:4;opacity:.8}
+svg .halo{paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round}
+#out{padding:0 2px calc(8px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent}
+@media(pointer:coarse){.embedded .hint{text-align:left;padding:9px 46px 9px 8px}}
+#toast{position:fixed;left:8px;right:8px;bottom:8px;background:#14213d;color:#fff;padding:10px 12px;border-radius:8px;font-size:13px;display:none}
+#toast a{color:#e0a526;word-break:break-all}
+</style>
+<script>let EMBED0=false;try{EMBED0=window.self!==window.top}catch(_){EMBED0=true}document.documentElement.classList.toggle("embedded",EMBED0)</script>
+</head><body>
+<div class="hint">Ô viền đậm bấm được: mở trang ở tab mới</div>
+<div id="out"></div><div id="toast"></div>
+<script>
+// Hai cách xếp của cùng một sơ đồ: RONG cho PC và khung rộng, HEP cho điện thoại (chữ to hơn, đọc từ trên xuống).
+const RONG = {"w":482,"h":146,"s":[[0,0,89,48,"#ffffff","#7b4ea3",1.6,0,"","",0],[114,0,86,48,"#ffffff","#7b4ea3",1.6,0,"","",0],[226,0,110,48,"#ffffff","#7b4ea3",2.6,0,"https://app.notion.com/p/3d56029a753480c396c7c0d20b035862","Mở trang: Chap 67: Dự đoán tương lai của Shinobu (Ad-lib)",0],[361,0,121,48,"#ffffff","#7b4ea3",2.6,0,"https://app.notion.com/p/3d56029a75348025a631ec9b5ffe4e31","Mở trang: End girl future (Ch 126 và 127)",0],[364,80,114,66,"#ffffff","#7b4ea3",2.6,0,"https://app.notion.com/p/3e56029a75348135a74dc9d99b2970df","Mở trang: Trapezium Chocolate (chap 129–131)",0],[208,89,132,48,"none","#7b4ea3",2.6,1,"https://app.notion.com/p/3df6029a7534803cac93c20088f6aa38","Mở trang: Career defining turning points",0],[90,89,92,48,"none","#7b4ea3",1.6,1,"","",0]],"t":[[44,19,1,16,0,"#000000","Chap 5"],[44,37,1,16,0,"#000000","Overtune"],[158,19,1,16,0,"#000000","Chap 19"],[158,37,1,16,0,"#000000","Forgetful"],[280,19,1,16,0,"#000000","Chap 67"],[280,37,1,16,0,"#000000","Never touch"],[422,19,1,16,0,"#000000","Chap 127"],[422,37,1,16,0,"#000000","Pale Blue Dot"],[422,99,1,16,0,"#000000","Chap 131"],[422,117,1,16,0,"#000000","Trapezium"],[422,135,1,16,0,"#000000","Chocolate ③"],[274,108,1,16,0,"#777777","Chap ???"],[274,126,1,16,0,"#777777","Career setback"],[136,108,1,16,0,"#777777","Chap ???"],[136,126,1,16,0,"#777777","The End"]],"e":[[[89,24,95,24,100,24,106,24],"#7b4ea3",1.3,0,[[106,21,114,24,106,27]]],[[201,24,206,24,212,24,217,24],"#7b4ea3",1.3,0,[[217,21,225,24,217,27]]],[[336,24,341,24,347,24,352,24],"#7b4ea3",1.3,0,[[353,21,361,24,353,27]]],[[422,48,422,55,422,64,422,72],"#7b4ea3",1.3,0,[[424,72,422,80,419,72]]],[[348,113,353,113,359,113,364,113],"#7b4ea3",1.3,1,[[348,116,340,113,348,110]]],[[191,113,196,113,202,113,207,113],"#7b4ea3",1.3,1,[[191,116,183,113,191,110]]]]};
+const HEP = {"w":340,"h":310,"s":[[2,2,156,50,"#ffffff","#7b4ea3",1.6,0,"","",0],[182,2,156,50,"#ffffff","#7b4ea3",1.6,0,"","",0],[182,82,156,50,"#ffffff","#7b4ea3",2.6,0,"https://app.notion.com/p/3d56029a753480c396c7c0d20b035862","Mở trang: Chap 67: Dự đoán tương lai của Shinobu (Ad-lib)",0],[2,82,156,50,"#ffffff","#7b4ea3",2.6,0,"https://app.notion.com/p/3d56029a75348025a631ec9b5ffe4e31","Mở trang: End girl future (Ch 126 và 127)",0],[2,162,156,69,"#ffffff","#7b4ea3",2.6,0,"https://app.notion.com/p/3e56029a75348135a74dc9d99b2970df","Mở trang: Trapezium Chocolate (chap 129–131)",0],[182,171,156,50,"none","#7b4ea3",2.6,1,"https://app.notion.com/p/3df6029a7534803cac93c20088f6aa38","Mở trang: Career defining turning points",0],[182,258,156,50,"none","#7b4ea3",1.6,1,"","",0]],"t":[[80.0,23.3,1,16,0,"#000000","Chap 5"],[80.0,42.3,1,16,0,"#000000","Overtune"],[260.0,23.3,1,16,0,"#000000","Chap 19"],[260.0,42.3,1,16,0,"#000000","Forgetful"],[260.0,103.3,1,16,0,"#000000","Chap 67"],[260.0,122.3,1,16,0,"#000000","Never touch"],[80.0,103.3,1,16,0,"#000000","Chap 127"],[80.0,122.3,1,16,0,"#000000","Pale Blue Dot"],[80.0,183.3,1,16,0,"#000000","Chap 131"],[80.0,202.3,1,16,0,"#000000","Trapezium"],[80.0,221.3,1,16,0,"#000000","Chocolate ③"],[260.0,192.3,1,16,0,"#777777","Chap ???"],[260.0,211.3,1,16,0,"#777777","Career setback"],[260.0,279.3,1,16,0,"#777777","Chap ???"],[260.0,298.3,1,16,0,"#777777","The End"]],"e":[[[158,27,166.0,27.0,174.0,27.0,182,27],"#7b4ea3",1.3,0,[[174.0,30.0,182,27,174.0,24.0]]],[[260.0,52,260.0,62.0,260.0,72.0,260.0,82],"#7b4ea3",1.3,0,[[257.0,74.0,260.0,82,263.0,74.0]]],[[182,107,174.0,107.0,166.0,107.0,158,107],"#7b4ea3",1.3,0,[[166.0,104.0,158,107,166.0,110.0]]],[[80.0,132,80.0,142.0,80.0,152.0,80.0,162],"#7b4ea3",1.3,0,[[77.0,154.0,80.0,162,83.0,154.0]]],[[158,196,166.0,196.0,174.0,196.0,182,196],"#7b4ea3",1.3,1,[[174.0,199.0,182,196,174.0,193.0]]],[[260.0,221,260.0,233.3,260.0,245.7,260.0,258],"#7b4ea3",1.3,1,[[257.0,250.0,260.0,258,263.0,250.0]]]]};
+const NGUONG = 430;   // khung hẹp hơn ngần này px thì dùng HEP
+let D, svg;
+const NS = "http://www.w3.org/2000/svg", P = 4;
+const el = (n, a, p) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; };
+const toast = document.getElementById("toast");
+function go(url){
+  const w = window.open(url, "_blank");
+  if (w) { try { w.opener = null; } catch (_) {} return; }
+  try { window.top.location.href = url; } catch (_) {}
+  toast.innerHTML = 'Notion chặn mở tab từ khung này. Mở trang: <a href="' + url + '" target="_blank">' + url + '</a>';
+  toast.style.display = "block"; setTimeout(() => toast.style.display = "none", 8000);
+}
+function rect(s){
+  const [x, y, w, h, fill, stroke, pw, dash, url, tip, cl] = s;
+  const r = el("rect", {x, y, width: w, height: h, rx: cl ? 8 : 6, fill: fill === "none" ? (cl ? "none" : "#ffffff") : fill, stroke, "stroke-width": pw}, svg);
+  if (dash) r.setAttribute("stroke-dasharray", "5,3");
+  if (url) { r.setAttribute("class", "link"); el("title", {}, r).textContent = tip; r.addEventListener("click", () => go(url));
+    r.setAttribute("tabindex", 0); r.setAttribute("role", "link"); r.setAttribute("aria-label", tip); r.addEventListener("keydown", ev => { if (ev.key === "Enter") go(url); }); }
+}
+function ve(data){
+D = data;
+svg = el("svg", {viewBox: (-P) + " " + (-P) + " " + (D.w + 2 * P) + " " + (D.h + 2 * P)});
+svg.style.maxWidth = Math.round((D.w + 2 * P) * 4 / 3) + "px";
+D.s.filter(s => s[10]).forEach(rect);
+D.e.forEach(([p, stroke, pw, dash, arrows]) => {
+  let d = "M" + p[0] + " " + p[1];
+  for (let i = 2; i + 5 < p.length + 1; i += 6) d += "C" + p.slice(i, i + 6).join(" ");
+  const e = el("path", {d, fill: "none", stroke, "stroke-width": pw}, svg);
+  if (dash) e.setAttribute("stroke-dasharray", "5,3");
+  arrows.forEach(a => el("polygon", {points: a.join(" "), fill: stroke, stroke}, svg));
+});
+D.s.filter(s => !s[10]).forEach(rect);
+D.t.forEach(([x, y, a, size, bold, fill, txt]) => {
+  const t = el("text", {x, y, "text-anchor": ["start", "middle", "end"][a], "font-size": size, fill}, svg);
+  if (bold) t.setAttribute("font-weight", "bold");
+  if (fill === "#555555") t.setAttribute("class", "halo");      // nhãn lớp: viền trắng để đường nối không đè lên chữ
+  if (Array.isArray(txt)) txt.forEach(([c, b]) => { const p = el("tspan", b ? {"font-weight": "bold"} : {}, t); p.textContent = c; });
+  else t.textContent = txt;
+});
+document.getElementById("out").replaceChildren(svg);
+}
+const chon = () => { const d = document.documentElement.clientWidth < NGUONG ? HEP : RONG; if (d !== D) ve(d); };
+chon(); addEventListener("resize", chon);
+</script></body></html>

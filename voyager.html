@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Voyager 1 — Historical Planetary Flyby & Gravity Assist Simulator</title>
+<style>
+:root{--bg:#05070d;--panel:#0c1120;--panel2:#11182a;--line:#25304a;--text:#eaf0ff;--muted:#8e9ab4;--accent:#70d6ff;--gold:#ffd166;--good:#75e6a5;--danger:#ff7b7b;}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:radial-gradient(1200px 700px at 65% 25%,#111d38 0%,var(--bg) 60%);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;overflow:hidden}
+body{display:flex;flex-direction:column}
+header{height:68px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-bottom:1px solid var(--line);background:rgba(5,7,13,.88);backdrop-filter:blur(10px);flex:0 0 auto}
+.brand{display:flex;gap:12px;align-items:center}.badge{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#fff,#73d9ff 23%,#16334d 64%,#05070d 66%);box-shadow:0 0 22px rgba(112,214,255,.35)}
+h1{margin:0;font-size:18px;letter-spacing:.2px}.subtitle{font-size:11px;color:var(--muted);margin-top:3px}
+.status{font-size:12px;color:#b9c5de;white-space:nowrap}.status strong{color:var(--accent)}
+main{display:grid;grid-template-columns:minmax(560px,1fr) 390px;min-height:0;flex:1}
+#stage{position:relative;min-width:0;min-height:0;overflow:hidden}
+canvas{display:block;width:100%;height:100%;cursor:grab}canvas:active{cursor:grabbing}
+.overlay{position:absolute;left:14px;right:14px;top:12px;pointer-events:none}.overlay .row{display:flex;gap:8px;flex-wrap:wrap}.pill{pointer-events:none;background:rgba(8,12,23,.82);border:1px solid #2a3857;border-radius:999px;padding:7px 10px;color:#ccd6eb;font-size:11px;backdrop-filter:blur(8px)}
+#dateReadout{color:#fff;font-weight:650}.mission{color:var(--gold)}
+#side{min-width:0;border-left:1px solid var(--line);background:linear-gradient(180deg,rgba(12,17,32,.98),rgba(8,12,23,.98));overflow:auto;padding:14px}
+.section{border:1px solid var(--line);border-radius:12px;background:rgba(17,24,42,.68);padding:12px;margin-bottom:10px}.section h2{font-size:12px;margin:0 0 8px;letter-spacing:.5px;text-transform:uppercase;color:#b9c5de}.small{font-size:10px;color:var(--muted);line-height:1.45}
+.controls{display:grid;gap:8px}.buttons{display:flex;gap:7px}.btn{border:1px solid #32405f;background:#151e34;color:#dce6ff;border-radius:9px;padding:8px 10px;font-size:12px;cursor:pointer}.btn:hover{border-color:#56709d}.btn.primary{background:#16384b;border-color:#2b7696;color:#dff7ff}.btn.active{outline:1px solid var(--accent)}
+input[type=range]{width:100%;accent-color:var(--accent)}select{width:100%;padding:8px 9px;background:#0b1223;color:#dce6ff;border:1px solid #33415f;border-radius:8px}
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:7px}.check{display:flex;gap:7px;align-items:center;font-size:11px;color:#bdc9df}.check input{accent-color:var(--accent)}
+.metricGrid{display:grid;grid-template-columns:1fr 1fr;gap:7px}.metric{background:#0b1221;border:1px solid #202d47;border-radius:9px;padding:8px}.metric .k{font-size:9px;text-transform:uppercase;color:#74829e}.metric .v{font-size:14px;font-weight:650;margin-top:2px}.metric .s{font-size:9px;color:#7f8ba4;margin-top:2px}
+.timeline{position:absolute;left:18px;right:18px;bottom:15px;background:rgba(7,10,18,.86);border:1px solid #273653;border-radius:13px;padding:10px 12px;backdrop-filter:blur(10px);z-index:5}.trow{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center}.ticks{display:flex;justify-content:space-between;color:#66738c;font-size:9px;margin-top:4px}.dateBox{display:flex;gap:10px;align-items:center;min-width:240px;justify-content:flex-end}.dateBig{font-variant-numeric:tabular-nums;font-size:14px;font-weight:700}.phase{font-size:10px;padding:5px 8px;border-radius:999px;border:1px solid #354463;color:#bfcbe1}
+.planetTable{width:100%;border-collapse:collapse;font-size:10px}.planetTable th{color:#77859f;text-align:left;font-weight:600;padding:5px 4px;border-bottom:1px solid #25304a}.planetTable td{padding:5px 4px;border-bottom:1px solid #1c2740}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:middle}.enc{display:grid;grid-template-columns:1fr 1fr;gap:7px}.enc button{font-size:11px;text-align:left;color:#dbe6ff;background:#0b1221;border:1px solid #24324e;border-radius:9px;padding:9px;cursor:pointer}.enc button:hover{border-color:#53709e}.enc strong{display:block}.note{border-left:2px solid #3b6e88;padding-left:8px;color:#9aa8c2;font-size:10px;line-height:1.5}
+a{color:#77d6ff;text-decoration:none}a:hover{text-decoration:underline}
+.legend{position:absolute;right:18px;top:18px;z-index:3;pointer-events:none;display:flex;flex-direction:column;gap:5px;align-items:flex-end}.lg{background:rgba(7,10,18,.7);border:1px solid #263550;padding:5px 7px;border-radius:7px;font-size:9px;color:#aebbd3;backdrop-filter:blur(7px)}
+.textureLoading{font-size:9px;color:#7890b2;opacity:.85;margin-top:6px}.texCredit{font-size:9px;color:#70809d;line-height:1.35;margin-top:7px}
+.cameraHUD{position:absolute;left:18px;top:70px;z-index:6;display:none;max-width:360px;background:rgba(5,8,15,.88);border:1px solid #405476;border-radius:13px;padding:10px 12px;backdrop-filter:blur(10px);box-shadow:0 14px 40px rgba(0,0,0,.28)}
+.cameraHUD.show{display:block}.cameraHUD .title{font-size:12px;font-weight:700;color:#fff}.cameraHUD .sub{font-size:10px;color:#aebbd3;margin-top:3px;line-height:1.35}.cameraHUD .state{margin-top:7px;font-size:11px;color:#70d6ff}.photoFlash{position:absolute;inset:0;display:none;z-index:12;background:#fff;pointer-events:none;animation:flash .65s ease-out forwards}.photoFlash.on{display:block}@keyframes flash{0%{opacity:.95}100%{opacity:0}}
+.zoomCtl{position:absolute;right:18px;bottom:88px;z-index:5;display:flex;gap:6px;align-items:center}.zoomCtl .btn{min-width:34px;text-align:center;padding:7px 9px}.zoomCtl .zoomRead{background:rgba(7,10,18,.78);border:1px solid #263550;padding:7px 9px;border-radius:8px;font-size:10px;color:#b9c5de;min-width:62px;text-align:center;backdrop-filter:blur(7px)}
+.camMode{position:absolute;left:18px;bottom:88px;z-index:5;display:flex;gap:6px}.camMode .btn{background:rgba(7,10,18,.8);backdrop-filter:blur(7px)}
+
+/* ===== Bố cục co giãn: PC rộng / khung nhúng Notion / điện thoại ===== */
+html,body{height:100dvh}
+button,input,select{font-family:inherit}
+.btn,.enc button,.check{touch-action:manipulation}
+.sm-only,.panelBtn,.panelClose,.sideLegend{display:none}
+#space{touch-action:none}
+.embedded #space{touch-action:pan-y}            /* nhúng trong Notion: vuốt dọc vẫn cuộn được trang */
+@media(pointer:coarse){.embedded header{padding-right:46px}}   /* chừa chỗ cho nút ••• của Notion */
+.zoomCtl,.camMode{bottom:calc(var(--tl,58px) + 25px)}
+.textureLoading{position:absolute;left:18px;top:46px;margin:0;pointer-events:none;transition:opacity .6s}.textureLoading.done{opacity:0}
+#side{overscroll-behavior:contain}
+@media(max-width:900px){
+  main{grid-template-columns:minmax(0,1fr)}
+  header{height:54px;padding:0 12px;gap:10px}.brand{min-width:0;gap:10px}.brand>div:last-child{min-width:0}
+  .badge{width:30px;height:30px;flex:none}
+  h1{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .subtitle{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .status{display:none}
+  .panelBtn{display:block;flex:none;min-height:36px;padding:6px 12px}
+  #side{position:fixed;right:0;top:0;bottom:0;width:min(390px,100%);z-index:30;border-left:1px solid var(--line);transform:translateX(102%);visibility:hidden;transition:transform .25s ease,visibility 0s .25s;box-shadow:-14px 0 34px rgba(0,0,0,.5);padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+  #side.open{transform:none;visibility:visible;transition:transform .25s ease}
+  .panelClose{display:flex;position:sticky;top:-14px;z-index:2;margin:-14px -14px 10px;padding:8px 14px;align-items:center;justify-content:space-between;background:#0c1120;border-bottom:1px solid var(--line);font-size:13px;font-weight:650}
+  .panelClose .btn{min-height:36px}
+  .small,.note,.texCredit{font-size:12px}.planetTable{font-size:12px}.metric .k,.metric .s{font-size:10.5px}.check{font-size:13px;min-height:32px}.section h2{font-size:12.5px}
+  select{font-size:16px;min-height:38px}#side .btn{min-height:38px}
+  .check input{width:18px;height:18px}
+  .ticks{font-size:10px}
+}
+@media(max-width:640px){
+  .lg-only{display:none}.sm-only{display:inline}
+  .subtitle{display:none}h1{font-size:13.5px;line-height:1.25;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .legend{display:none}.sideLegend{display:block}.sideLegend .lg{display:block;font-size:12px;margin-top:6px}
+  .overlay{left:10px;right:10px;top:8px}#dateReadout,#phaseReadout{display:none}
+  .textureLoading{left:12px;top:42px}
+  .timeline{left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));padding:8px 10px}
+  .trow{grid-template-columns:auto minmax(0,1fr);gap:4px 10px}
+  .trow input{grid-column:2;height:30px}.dateBox{grid-column:1/-1;min-width:0;justify-content:space-between}
+  .dateBig{font-size:13px}.ticks{display:none}
+  #playMini{display:block;grid-column:1;grid-row:1;min-width:42px;min-height:36px;padding:4px}
+  .zoomCtl,.camMode{bottom:calc(var(--tl,58px) + 16px)}
+  .camMode{left:8px}.camMode .btn{padding:8px 9px;font-size:11.5px;min-height:36px}
+  .zoomCtl{right:8px;bottom:calc(var(--tl,58px) + 62px);flex-direction:column}.zoomCtl .zoomRead{display:none}.zoomCtl .btn{width:38px;height:36px;min-width:0;padding:0;font-size:15px;background:rgba(21,30,52,.86)}
+  .cameraHUD{left:10px;right:58px;top:42px;padding:7px 10px;max-width:none}.cameraHUD .sub{display:none}.cameraHUD .title{font-size:11px}.cameraHUD .state{margin-top:3px}
+}
+#playMini{display:none}
+@media(max-width:640px){#playMini{display:block}}
+@media(max-width:900px){.photo .legend,.photo .cameraHUD.show{display:none}}
+@media(max-width:640px){.photo .zoomCtl,.photo .overlay{display:none}}
+@media(max-height:400px){
+  header{height:42px}.subtitle{display:none}.badge{width:26px;height:26px}
+  .ticks{display:none}.timeline{padding:6px 10px;bottom:8px}.zoomCtl,.camMode{bottom:calc(var(--tl,40px) + 14px)}
+}
+@media(max-height:400px) and (max-width:900px) and (min-width:641px){.legend{display:none}.sideLegend{display:block}.sideLegend .lg{display:block;font-size:12px;margin-top:6px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="badge">✦</div><div><h1>Voyager 1 — Historical Flyby & Gravity Assist</h1><div class="subtitle">8-planet solar-system view · JPL approximate ephemeris · patched-conic swing-by visualization</div></div></div>
+  <div class="status">Mission window <strong>1977-09-05 → 1990-02-14</strong></div>
+  <button class="btn panelBtn" id="panelBtn" aria-expanded="false" aria-controls="side">☰ Panel</button>
+</header>
+<main>
+  <section id="stage">
+    <canvas id="space"></canvas>
+    <div class="overlay"><div class="row"><div class="pill" id="dateReadout">1977-09-05 12:56 UTC</div><div class="pill mission" id="phaseReadout">LAUNCH</div><div class="pill" id="speedReadout">Voyager: — AU</div></div></div>
+    <div class="legend"><div class="lg">● Voyager 1</div><div class="lg">○ planets · full 3D ephemeris projected here</div><div class="lg">Solid = Voyager route · dashed = planetary orbits</div></div>
+    <div class="cameraHUD" id="cameraHUD"><div class="title">VOYAGER 1 · NARROW-ANGLE CAMERA</div><div class="sub">Feb. 14, 1990 · turning back toward the inner Solar System</div><div class="state" id="cameraState">Attitude: turning 180° toward Earth</div></div>
+    <div class="photoFlash" id="photoFlash"></div>
+    <div class="camMode"><button class="btn" id="overviewBtn">Overview</button><button class="btn" id="followBtn">Follow<span class="lg-only"> Voyager</span></button><button class="btn" id="photoBtn">📷 Pale Blue Dot</button></div><div id="textureStatus" class="textureLoading">Loading realistic NASA/JPL textures…</div>
+    <div class="zoomCtl"><button class="btn" id="zoomOut" aria-label="Zoom out">−</button><div class="zoomRead" id="zoomRead">Zoom 0.65×</div><button class="btn" id="zoomIn" aria-label="Zoom in">+</button><button class="btn" id="fitBtn" title="Fit route" aria-label="Fit route"><span class="lg-only">Fit route</span><span class="sm-only">⤢</span></button><button class="btn" id="recenterBtn" title="Center Sun" aria-label="Center Sun"><span class="lg-only">Center Sun</span><span class="sm-only">☀</span></button></div>
+    <div class="timeline">
+      <div class="trow"><button class="btn primary" id="playMini" aria-label="Play or pause">▶</button><input id="timeSlider" aria-label="Mission date" type="range" min="0" max="1" step="0.0001" value="0"><div class="dateBox"><span class="phase" id="phasePill">LAUNCH</span><span class="dateBig" id="dateBig">1977-09-05 12:56</span></div></div>
+      <div class="ticks"><span>1977-09-05</span><span>Jupiter · 1979-03-05</span><span>Saturn · 1980-11-12</span><span>Pale Blue Dot · 1990-02-14</span></div>
+    </div>
+  </section>
+  <aside id="side">
+    <div class="panelClose"><span>Controls &amp; data</span><button class="btn" id="panelClose">✕ Close</button></div>
+    <div class="section sideLegend"><h2>Legend</h2><div class="lg">● Voyager 1</div><div class="lg">○ planets · full 3D ephemeris projected here</div><div class="lg">Solid = Voyager route · dashed = planetary orbits</div></div>
+    <div class="section">
+      <h2>Playback</h2>
+      <div class="buttons"><button class="btn primary" id="playBtn">▶ Play</button><button class="btn" id="resetBtn">↺ Reset</button><select id="speedSel"><option value="1">1×</option><option value="5">5×</option><option value="20" selected>20×</option><option value="60">60×</option><option value="200">200×</option></select></div>
+      <div style="height:8px"></div>
+      <div class="checks"><label class="check"><input id="orbits" type="checkbox" checked> Planet orbits</label><label class="check"><input id="labels" type="checkbox" checked> Labels</label><label class="check"><input id="trail" type="checkbox" checked> Voyager trail</label><label class="check"><input id="vectors" type="checkbox"> Velocity vectors</label></div>
+      <div style="height:8px"></div><div class="buttons"><button class="btn" id="photoJump">📷 Jump to 1990</button><button class="btn" id="turnAnimBtn">↻ Animate turn</button></div>
+    </div>
+    <div class="section">
+      <h2>Pale Blue Dot · 14 Feb 1990</h2>
+      <div class="metricGrid">
+        <div class="metric"><div class="k">Photo time</div><div class="v">04:48 UTC</div><div class="s">Earth color sequence</div></div>
+        <div class="metric"><div class="k">Range from Sun</div><div class="v">≈ 6.0 bn km</div><div class="s">NASA mission record</div></div>
+      </div>
+      <div class="small" style="margin-top:8px">The spacecraft rolled/turned its attitude back toward the inner Solar System for the “Family Portrait”. Earth lay only a few degrees from the Sun in Voyager’s sky. The camera view shows the real Voyager 1 photograph: Earth is the tiny speck inside the blue circle.</div>
+    </div>
+    <div class="section">
+      <h2>Encounter mechanics</h2>
+      <div class="enc"><button data-jump="J"><strong>Jupiter · 1979-03-05</strong><span class="small">CA 12:05:26 UTC · 4.89 R<sub>J</sub></span></button><button data-jump="S"><strong>Saturn · 1980-11-12</strong><span class="small">CA 23:46:30 UTC · 3.09 R<sub>S</sub></span></button></div>
+      <div style="height:8px"></div><div class="metricGrid">
+        <div class="metric"><div class="k">Current distance</div><div class="v" id="vDist">—</div><div class="s">Voyager ↔ Sun</div></div>
+        <div class="metric"><div class="k">Phase</div><div class="v" id="vPhase">—</div><div class="s">mission segment</div></div>
+        <div class="metric"><div class="k">Jupiter turn</div><div class="v" id="jTurn">—</div><div class="s">trajectory geometry</div></div>
+        <div class="metric"><div class="k">Saturn turn</div><div class="v" id="sTurn">—</div><div class="s">trajectory geometry</div></div>
+      </div>
+      <div style="height:8px"></div>
+      <div class="note" id="assistNote">Gravity assist is modeled as a patched-conic swing-by: in the planet frame, the incoming/outgoing hyperbolic excess-speed magnitude is preserved while the direction rotates. The heliocentric path can therefore gain/lose speed as the spacecraft exchanges orbital energy with the moving planet.</div>
+    </div>
+    <div class="section">
+      <h2>All 8 planets at the current epoch</h2>
+      <table class="planetTable"><thead><tr><th>Planet</th><th>r (AU)</th><th>x</th><th>y</th><th>z</th></tr></thead><tbody id="planetRows"></tbody></table>
+      <div class="small" style="margin-top:8px">Coordinates are heliocentric J2000-ecliptic AU. Earth uses the JPL Earth–Moon barycenter approximation; at solar-system scale the difference from geocentric Earth is negligible for this visualization.</div>
+    </div>
+    <div class="section">
+      <h2>Data & fidelity</h2>
+      <div class="small">
+        Planet positions are calculated in-browser from JPL Solar System Dynamics' published Keplerian elements and rates for 3000 BC–3000 AD, including the additional Jupiter–Neptune mean-anomaly terms. JPL states these are lower-accuracy formulas; Horizons is the high-precision ephemeris service.<br><br>
+        The Voyager route is a mission-geometry / patched-conic visualization anchored to the documented Voyager 1 closest-approach epochs and distances, then extended to the 1990 family-portrait geometry. It is <b>not</b> a replacement for a Horizons/NAIF reconstructed spacecraft ephemeris.
+      </div>
+      <div style="height:8px"></div>
+      <div class="texCredit">Textures: NASA 3D Resources (Earth and Moon full-disk photos; Jupiter, Mars, Saturn and Neptune global maps rendered as disks; Voyager model render). The Pale Blue Dot view shows the real Voyager 1 photograph (NASA/JPL, PIA00452). Saturn's rings are drawn from published ring radii; Venus (cloud deck), Uranus and Mercury are procedural. The simulator exaggerates object size so the textures remain visible at solar-system scale.</div><div style="height:8px"></div><div class="small">Sources: <a href="https://ssd.jpl.nasa.gov/planets/approx_pos.html" target="_blank" rel="noreferrer">JPL approximate planetary positions</a> · <a href="https://ssd.jpl.nasa.gov/horizons/" target="_blank" rel="noreferrer">JPL Horizons</a> · <a href="https://science.nasa.gov/mission/voyager/voyager-1/" target="_blank" rel="noreferrer">NASA Voyager 1</a> · <a href="https://science.nasa.gov/photojournal/solar-system-portrait-earth-as-pale-blue-dot/" target="_blank" rel="noreferrer">NASA Pale Blue Dot</a> · <a href="https://nssdc.gsfc.nasa.gov/planetary/voyager-periapse.html" target="_blank" rel="noreferrer">NASA/GSFC Voyager closest-approach table</a></div>
+    </div>
+  </aside>
+</main>
+<script>
+'use strict';
+const TAU=Math.PI*2, AU_KM=149597870.7, DAY_S=86400;
+const dates={launch:new Date('1977-09-05T12:56:01Z'),jupiter:new Date('1979-03-05T12:05:26Z'),saturn:new Date('1980-11-12T23:46:30Z'),photo:new Date('1990-02-14T04:48:00Z'),end:new Date('1990-02-14T04:48:00Z')};
+const planets=[
+{name:'Mercury', color:'#b9b1a8', a0:.38709843,ad:0.0,e0:.20563661,ed:.00002123,I0:7.00559432,Id:-.00590158,L0:252.25166724,Ld:149472.67486623,P0:77.45771895,Pd:.15940013,N0:48.33961819,Nd:-.12214182},
+{name:'Venus', color:'#e4bf70',a0:.72332102,ad:-.00000026,e0:.00676399,ed:-.00005107,I0:3.39777545,Id:.00043494,L0:181.97970850,Ld:58517.81560260,P0:131.76755713,Pd:.05679648,N0:76.67261496,Nd:-.27274174},
+{name:'Earth', color:'#5ca7ff',a0:1.00000018,ad:-.00000003,e0:.01673163,ed:-.00003661,I0:-.00054346,Id:-.01337178,L0:100.46691572,Ld:35999.37306329,P0:102.93005885,Pd:.31795260,N0:-5.11260389,Nd:-.24123856},
+{name:'Mars', color:'#ff8668',a0:1.52371243,ad:.00000097,e0:.09336511,ed:.00009149,I0:1.85181869,Id:-.00724757,L0:-4.56813164,Ld:19140.29934243,P0:-23.91744784,Pd:.45223625,N0:49.71320984,Nd:-.26852431},
+{name:'Jupiter', color:'#e7c28e',a0:5.20248019,ad:-.00002864,e0:.04853590,ed:.00018026,I0:1.29861416,Id:-.00322699,L0:34.33479152,Ld:3034.90371757,P0:14.27495244,Pd:.18199196,N0:100.29282654,Nd:.13024619,b:-.00012452,c:.06064060,s:-.35635438,f:38.35125000},
+{name:'Saturn', color:'#e7d28a',a0:9.54149883,ad:-.00003065,e0:.05550825,ed:-.00032044,I0:2.49424102,Id:.00451969,L0:50.07571329,Ld:1222.11494724,P0:92.86136063,Pd:.54179478,N0:113.63998702,Nd:-.25015002,b:.00025899,c:-.13434469,s:.87320147,f:38.35125000},
+{name:'Uranus', color:'#7ad8d6',a0:19.18797948,ad:-.00020455,e0:.04685740,ed:-.00001550,I0:.77298127,Id:-.00180155,L0:314.20276625,Ld:428.49512595,P0:172.43404441,Pd:.09266985,N0:73.96250215,Nd:.05739699,b:.00058331,c:-.97731848,s:.17689245,f:7.67025000},
+{name:'Neptune', color:'#6c8cff',a0:30.06952752,ad:.00006447,e0:.00895439,ed:.00000818,I0:1.77005520,Id:.00022400,L0:304.22289287,Ld:218.46515314,P0:46.68158724,Pd:.01009938,N0:131.78635853,Nd:-.00606302,b:-.00041348,c:.68346318,s:-.10162547,f:7.67025000}
+];
+const MU={Jupiter:126686534.0,Saturn:37931207.8};
+const RP={Jupiter:4.89*71398,Saturn:3.09*60330};
+function jdFromDate(date){return date.getTime()/86400000+2440587.5}
+function norm360(a){a%=360;return a<0?a+360:a}
+function wrap180(a){a=norm360(a);return a>180?a-360:a}
+function solveKepler(M,e){let E=M;for(let i=0;i<20;i++){const f=E-e*Math.sin(E)-M,fp=1-e*Math.cos(E),d=f/fp;E-=d;if(Math.abs(d)<1e-13)break}return E}
+function planetState(p,date){
+  const T=(jdFromDate(date)-2451545.0)/36525;
+  const a=p.a0+p.ad*T,e=p.e0+p.ed*T,I=(p.I0+p.Id*T)*Math.PI/180;
+  const L=p.L0+p.Ld*T,P=p.P0+p.Pd*T,N=p.N0+p.Nd*T;
+  const b=p.b||0,c=p.c||0,s=p.s||0,f=p.f||0;
+  let M=L-P+b*T*T+c*Math.cos(f*T*Math.PI/180)+s*Math.sin(f*T*Math.PI/180);M=wrap180(M)*Math.PI/180;
+  const E=solveKepler(M,e),xp=a*(Math.cos(E)-e),yp=a*Math.sqrt(1-e*e)*Math.sin(E),w=(P-N)*Math.PI/180,O=N*Math.PI/180;
+  const x=(Math.cos(w)*Math.cos(O)-Math.sin(w)*Math.sin(O)*Math.cos(I))*xp+(-Math.sin(w)*Math.cos(O)-Math.cos(w)*Math.sin(O)*Math.cos(I))*yp;
+  const y=(Math.cos(w)*Math.sin(O)+Math.sin(w)*Math.cos(O)*Math.cos(I))*xp+(-Math.sin(w)*Math.sin(O)+Math.cos(w)*Math.cos(O)*Math.cos(I))*yp;
+  const z=(Math.sin(w)*Math.sin(I))*xp+(Math.cos(w)*Math.sin(I))*yp;
+  return {x,y,z,r:Math.hypot(x,y,z)};
+}
+function pvPlanet(p,date){
+  const h=0.02*DAY_S*1000; // ms, 0.02 day
+  const d1=new Date(date.getTime()-h),d2=new Date(date.getTime()+h);
+  const a=planetState(p,d1),b=planetState(p,d2),days=.04;
+  return {r:planetState(p,date),v:{x:(b.x-a.x)/days*AU_KM/DAY_S,y:(b.y-a.y)/days*AU_KM/DAY_S,z:(b.z-a.z)/days*AU_KM/DAY_S}};
+}
+function lerp(a,b,t){return a+(b-a)*t}
+function vadd(a,b){return{x:a.x+b.x,y:a.y+b.y,z:a.z+b.z}}
+function vsub(a,b){return{x:a.x-b.x,y:a.y-b.y,z:a.z-b.z}}
+function vscale(a,s){return{x:a.x*s,y:a.y*s,z:a.z*s}}
+function vlen(a){return Math.hypot(a.x,a.y,a.z)}
+function vnorm(a){const m=vlen(a)||1;return vscale(a,1/m)}
+function dot(a,b){return a.x*b.x+a.y*b.y+a.z*b.z}
+function cross(a,b){return{x:a.y*b.z-a.z*b.y,y:a.z*b.x-a.x*b.z,z:a.x*b.y-a.y*b.x}}
+function angleDeg(a,b){return Math.acos(Math.max(-1,Math.min(1,dot(vnorm(a),vnorm(b)))))*180/Math.PI}
+function rotateAroundAxis(v,axis,ang){const k=vnorm(axis),c=Math.cos(ang),s=Math.sin(ang);return vadd(vadd(vscale(v,c),vscale(cross(k,v),s)),vscale(k,dot(k,v)*(1-c)))}
+function bezier3(p0,p1,p2,p3,t){const u=1-t;return vadd(vadd(vscale(p0,u*u*u),vscale(p1,3*u*u*t)),vadd(vscale(p2,3*u*t*t),vscale(p3,t*t*t)))}
+function bezier3d(p0,p1,p2,p3,t){const u=1-t;return {x:u*u*u*p0.x+3*u*u*t*p1.x+3*u*t*t*p2.x+t*t*t*p3.x,y:u*u*u*p0.y+3*u*u*t*p1.y+3*u*t*t*p2.y+t*t*t*p3.y,z:u*u*u*p0.z+3*u*u*t*p1.z+3*u*t*t*p2.z+t*t*t*p3.z}}
+function bezierDeriv(p0,p1,p2,p3,t){const u=1-t;return vadd(vadd(vscale(vsub(p1,p0),3*u*u),vscale(vsub(p2,p1),6*u*t)),vscale(vsub(p3,p2),3*t*t))}
+const anchor={E:planetState(planets[2],dates.launch),J:planetState(planets[4],dates.jupiter),S:planetState(planets[5],dates.saturn)};
+// Mission-geometry waypoints. The exact navigation solution is deliberately not claimed.
+const jIn=vsub(anchor.J,anchor.E), jOut=vsub(anchor.S,anchor.J);
+const jInN=vnorm(jIn),jOutN=vnorm(jOut);
+const sOutBase=vnorm(vadd(vscale(jOutN,.82),{x:0.1,y:.1,z:0.55}));
+// By the 1990 family-portrait session Voyager 1 was roughly 6 billion km from the Sun (~40 AU).
+const endPoint=vadd(anchor.S,vscale(sOutBase,30.55));
+const C1=vadd(anchor.E,vscale(jInN,1.45));
+const C2=vsub(anchor.J,vscale(jOutN,2.0));
+const C3=vadd(anchor.J,vscale(jOutN,2.6));
+const C4=vsub(anchor.S,vscale(sOutBase,1.55));
+const C5=vadd(anchor.S,vscale(sOutBase,2.2));
+const C6=vsub(endPoint,vscale(sOutBase,4.8));
+function missionPosition(date){
+  const t0=dates.launch.getTime(),t1=dates.jupiter.getTime(),t2=dates.saturn.getTime(),t3=dates.end.getTime(),tt=date.getTime();
+  if(tt<=t1){return bezier3d(anchor.E,C1,C2,anchor.J,(tt-t0)/(t1-t0))}
+  if(tt<=t2){return bezier3d(anchor.J,C3,C4,anchor.S,(tt-t1)/(t2-t1))}
+  return bezier3d(anchor.S,C5,C6,endPoint,Math.min(1,Math.max(0,(tt-t2)/(t3-t2))));
+}
+function missionVelocityAUperDay(date){
+  const h=0.25*DAY_S*1000;const d1=new Date(date.getTime()-h),d2=new Date(date.getTime()+h);const a=missionPosition(d1),b=missionPosition(d2),days=.5;return{x:(b.x-a.x)/days,y:(b.y-a.y)/days,z:(b.z-a.z)/days}}
+function calcTurn(date){
+  const h=0.5*DAY_S*1000;const pre=new Date(date.getTime()-h),post=new Date(date.getTime()+h);return angleDeg(missionVelocityAUperDay(pre),missionVelocityAUperDay(post));
+}
+function theoreticalTurn(name){
+  // illustrative hyperbolic-excess speeds, chosen near the mission's outer-planet regime.
+  const vinf=name==='Jupiter'?9.7:5.8;
+  const rp=RP[name],mu=MU[name];
+  const d=2*Math.asin(1/(1+rp*vinf*vinf/mu));
+  return d*180/Math.PI;
+}
+const encounter={J:{name:'Jupiter',date:dates.jupiter,ca:'4.89 Rj',caKm:4.89*71398},S:{name:'Saturn',date:dates.saturn,ca:'3.09 Rs',caKm:3.09*60330}};
+function phaseName(date){const t=date.getTime();if(t<dates.jupiter)return 'JUPITER APPROACH';if(t<dates.saturn)return 'JUPITER → SATURN';if(t<dates.photo)return 'SATURN → DEEP SPACE';return 'PALE BLUE DOT'}
+function fmtUTC(date){return date.toISOString().replace('T',' ').slice(0,16)+' UTC'}
+function fmtNum(x,d=3){return Number(x).toFixed(d)}
+function formatDuration(ms){return (ms/DAY_S/1000)}
+// Canvas renderer
+const canvas=document.getElementById('space'),ctx=canvas.getContext('2d');
+let DPR=Math.min(2,window.devicePixelRatio||1),W=0,H=0,dirty=true,playing=false,simDate=new Date(dates.launch), lastTs=performance.now();
+let camera={zoom:.65,cx:0,cy:0,cz:0,follow:false};
+let photoMode=false,turning=false,turnStarted=0;
+function routeExtent(){let max=0;for(let i=0;i<=140;i++){const t=i/140;const d=new Date(dates.launch.getTime()+t*(dates.end-dates.launch));max=Math.max(max,vlen(missionPosition(d)))}return max}
+function fitRoute(){dirty=true;camera.cz=0;camera.follow=false;camera.cx=0;camera.cy=0;camera.zoom=Math.min(0.92,Math.max(.48,29/Math.max(30,routeExtent())))}
+function centerVoyager(){camera.follow=true;const p=missionPosition(simDate);camera.cx=p.x;camera.cy=p.y;camera.cz=p.z;camera.zoom=1.45}
+function clampZoom(){camera.zoom=Math.max(.30,Math.min(3.8,camera.zoom));document.getElementById('zoomRead').textContent='Zoom '+camera.zoom.toFixed(2)+'×'}
+function updateCameraFollow(){if(camera.follow){const p=missionPosition(simDate);camera.cx=lerp(camera.cx,p.x,.18);camera.cy=lerp(camera.cy,p.y,.18);camera.cz=lerp(camera.cz,p.z,.18)}}
+function cameraTarget(){return {x:camera.cx,y:camera.cy}}
+
+const colors=Object.fromEntries(planets.map(p=>[p.name,p.color]));
+function resize(){const r=canvas.getBoundingClientRect();W=r.width;H=r.height;DPR=Math.min(2,window.devicePixelRatio||1);canvas.width=Math.max(1,Math.floor(W*DPR));canvas.height=Math.max(1,Math.floor(H*DPR));ctx.setTransform(DPR,0,0,DPR,0,0);dirty=true}
+let EMBED=false;try{EMBED=window.self!==window.top}catch(_){EMBED=true}
+document.documentElement.classList.toggle('embedded',EMBED);
+const timelineEl=document.querySelector('.timeline'),stageEl=document.getElementById('stage');
+function layout(){stageEl.style.setProperty('--tl',timelineEl.offsetHeight+'px');resize()}
+layout();new ResizeObserver(layout).observe(stageEl);new ResizeObserver(layout).observe(timelineEl);
+function project(v){
+  const maxAU=31.5;const fitScale=Math.min(W,H*.96)/(2*maxAU);const scale=fitScale*camera.zoom;const target=cameraTarget();let x=v.x-target.x,y=v.y-target.y,z=v.z-camera.cz;
+  // Oblique projection: preserves ecliptic geometry while allowing the small inclinations to remain visible.
+  return {x:W*.50+(x-.32*y)*scale,y:H*.47-(.78*y+.44*z)*scale};
+}
+function roundedRect(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+
+// --- Realistic object textures -------------------------------------------------
+// Images are loaded from public NASA/JPL/space-image hosts. When they cannot be
+// fetched, the simulator automatically falls back to the original colored markers.
+// Mọi texture dưới đây được nhúng thẳng vào file (không phụ thuộc máy chủ ngoài), nguồn NASA 3D Resources:
+// Earth, Moon: ảnh chụp nguyên đĩa. Jupiter, Mars, Saturn, Neptune: bản đồ bề mặt, dựng thành đĩa hành tinh;
+// vành đai Sao Thổ vẽ theo bán kính các vành đã công bố. Voyager1: ảnh dựng mô hình tàu Voyager.
+// Venus (lớp mây nhìn từ không gian), Uranus và Mercury: dựng bằng thuật toán.
+const EMBEDDED_TEXTURES={
+  Venus:'data:image/webp;base64,UklGRrYBAABXRUJQVlA4IKoBAADQCQCdASowADAAPlkijkUjoiGXFzA4BYSxgFsm118DK423eVYDrMnSnmWi3kVxjeRZ4oWv+Blm5uam8nH+7SSY53wEEUkD3xEUXyY8uayAfFWJdtFOjAAA/v72WVldVPA1iCv3J7T6vDUOn9tWdK0IvcyrfRpPqi11uudNem4/sPQayVQNOxOOY/WkweDM77eIuMiJuc6/sqWuP8ENgYqIsOD7YVNuZWiT6h8zOoXZ7W/2Ly9DNIAhZT10Kbk75gqOaSaExDbGzD6jp9QdJCW2QJ3WwHWYwIkWyN+6z8OXaqZW9rSssgSPMNBRfuiNu5LsSxNbfnCyGdqOEAP6y7Of9sVJbnyEYbHReAIcnj70l51aPZw938qMt5mUt2fIOYsg6ekrBLze2fVbygyGgfCY3EW+VaiFyROP3VY3sx4vcf5ijPUJexfNtdiS6cc2kZS0y2H8UcsGja48NTsNDoGFGh5i6ogT2sQ0x7o+3wZ56ZO/bc4rtHo2h2Mn/nrPgXWEbjRe4Av0wPtt1SrphlQbJuNpY1sP4T5kvMHl+Gu70gGly1XHW4TSWAA=',
+  Earth:'data:image/webp;base64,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',
+  Moon:'data:image/webp;base64,UklGRr4CAABXRUJQVlA4ILICAADwDACdASowADAAPmEukkckIqGhI4sAgAwJZwC3+2z/A/xRgrz0YyGyBN0V1jTvJ5qD/rGl+r8f6IMDSKtz8J9PJx/Ne3xlBMK+spPwdQZdRqdM64YEMPw/H/9UrJyNwt0y1BM+Ll2TI3WL5afx4kDAAP7/nWCW60/Tl0+8NnUsxQe5RrWp6h6F/N3DJC+YubqDGMU3qlRavmBzWI1DpPc4S6QUZVGteYCF3jgi77A5FMKbl4if4jmQp+5bGE8VrC6HOs9ggnok72vOsQu3leRqZGZSF2AFim8l+9J6OHisU5cff5MLob+neQ7JkHCzWmB2d+oexTfNKU34e99zvEJ5h4MJ7LovDRIxjM3RLiD0G7BOomyNw8lJ+bRPIXvJvmT8FXYzjkzKM425eSeoRoG4FVwH7+fpdLeZaV2PWF895fjqkSL1nxxtylW/dmPfoT/HocgPv1QM2LbKKPcUGqnvEc2ylR6f2JGomay5VGnr9jbv6P/lX/9TqQ5to/rov4hj4d8IS4qUIBEFOtCPFve/bar/rcnrV//n89h+kkQNsd6ANJXQsb+2+zeN1M8ogx74DEy/QdSX2U6wW9P1oyhiDYr98JtAhh+SfKQzNogp7Rds0cP+7EId+QrUSWVh/SHqYw71pfYHPf9kfORW/M6XrO0sPdSMdPRm4s6t8tK9br6oiE/XQJn7vZTWRQ7xLVqKNHpW39OlJcuUldd4p3t57nt9hKwi6sptTjWMYPkoqoBjeSvTylD5jV4dhlnxoItQdUFOc+05IEqj6MwYKKNNXAhZI/Kj1kiG6J6gWje+yJBXnfvsmfF5qbqrFGWKX/7TpIZfzTEkKRxQf8yMClOwYWw4Dl+AC1ADoAjFNMDr0FmqJgR9EX5cp+lIYhbMV+oEn1DZGgYVDfwiFVuXngXE8AA=',
+  Mars:'data:image/webp;base64,UklGRi4CAABXRUJQVlA4ICICAAAwDACdASowADAAPlUgjkUjoiGcbJYAOAVEsYBYkqCq3yBzGw/xvQbzbsc+T56LqgYznIWKkiDSsM3WSCFYpipxcn+xGGo0rMmYBDXaAUU3cvGGJxRWEpepsIesKnzLkm1K4HKE5evInxOAAP7/GssCddCCZ+ziAd0jJeuqHVRXZmhU6IjkYBqwjhMqTEfpfRakb78VVuJAdBqg6oz6p+XYOQYZxGnp8LD074n0VHdZreHraePKeSPoqdqIL5ptq136b2HemtO5NLRNLDl2w8jjADK8nvkQGMY94Ccq67ZdWirh2XoUG2aCB2/jRasuCMT4cGhl9E1uLzxMODNEGu+Ul6H3VtXRrUWBfc/IQJ8kJs4+4D0og6SQyt2Jhjs36OI6ctaVQ9UPkHtpcnp0a0wlKFT0xeIXe76/DZspvHu7mh0jUH6ajsStEsOscuGQrRuZTVD8goRrq5q3tjaPD9NkRQbdoXUtFFkqPwuGCvq9Mzw77lDHXaNtUHhcswYy+qN1lHSDHmmZbzcNMC8F/R6zM8vrBiMxj5ej0jf4gdtHdaeUajfPThufDfS86ZOokUyfOfhZE+jIgZEcMg2/7KCwDpp0muFpIyqBnS0APDXEO5VD8NWxZl3ecryPHk1gM5pDERNZOdG8T3w2Bg75kXg2XYPanxczS7h5voNfnKi+Lgaupv8lgF+iRBscll4A7y6U9gGR/QfTZV0sgscxtVhgAAA=',
+  Jupiter:'data:image/webp;base64,UklGRlYFAABXRUJQVlA4IEoFAACwFgCdASpIAEgAPlkijUUjoiEeCXaoOAWEsYBfH85onM2c4SK92/RhuBufAZqZl8BXXp74/iknBuklj81PzERPWgIiKNJkf9mBMZtdG9RzOvIQasTsrzsME6UbB2dNUubykCBmwflshO7a2pwxU2hyQ/D+WadAthv9QuUH3Kc3kDnUeZg0VseTzGD4lN6DTSncFscEj1Y/vQjd3YOPtDd25TFB/F0BQ1MgKZo9oFLEZ3BgajsMeaMtuiT++MAAAP7/VlhWYqjEDVq/oUe4L9BjdRIfvOFYC+byE+p7wAm0wBq9jbb04dbv8007SZr8ug6+t//k4syAp/HyV7OGjgG+inWS7zAHtNh9MPXXOCE7Oi90XZvP+q9bZwfKDNAhPTgDMlOwh01PurzlOAw2Exfc3TtLGxnHPSKYI57eHpvBKWdPr/K35L1YyKsrtlrftJ7Ln9k0tuqDgiw0RCdIGlka/hnhynfTxXcL/H25p1+xeu3MmXZcb9TbLeQX9+GM7VKV8F/FdyELyEaLuJ6l9efkpxTgFGtpFv1h+OUx92zZtsZ9ih6NkBceVaX8Fn0cSQ3tP2XWhZDaIccE4cI1wW1GY91UQMVPANWuNnZQNpmUNUvirSVh32ejDCh8W16gYoz+JcIwGvArOxR+jW/AGLpWNUt3y3vaGi0E/cVCusXu2KhSLH4E0UH5OhDzeXQclMM02k2PDeovOLmGmQzOHe9YkBj00o+9Kw/AYkO+b5m9nOzNJMYl2vCp/fDz/fFRnb12i3DBaFYRNVLLDuR7uNtD2tUOAbpvaopAP5uK8/94Uj91h+mU8OTZX7VMa5k1cX7L9/RzYM7IbzSxs18j2C962lWv9HX1JZ6P08EOmcT6It0ZY606HwqUvxBedp6H8uEI70Wr6Nq53bTb41908esytx+lof8vKqDe97Juv96BrpsQ/NhprPCPCAVgXQp9cBPOC/y/tWB4gzBCtLaLYzPbvUCd6P0RnJ5prZ60X+R5DTqJzmQgTp5Tc+vyeo2eLPt6ofvc8VNrBTqHjuX9MvBGgZQDxGQMaXc9bf66HR6ffEjWCXNywQ6WoSfNBt+XaPkLgtzx86nHrbzCWQFnxKBW3XCoebxP5bqeOkBknvIAG0YICgdZiLPQTc4oUdojJdIXem8B3VYemP4aYkToxc10Y+Dzy5GpWL7aD6tzlOttcp2ivnnn8hvc2rXbrQJMuOKbGAk8baieHtZS0m/du9r2XwSiFnb0kFPlypq2i0T6Sl/WDSaG72FITfiWOiBu+o2GqrgUsEHZZcCK+Zc5pV5241Trw2L76tmr7UWBcsNfK3wGd75bhKxO55pBoW03FYup2nrNJzvJXeoT92d+f8PdTZ65F+pNdeayRcQAh+nduGbktt5ftbM2dWyFND4q8TzkHB4IlUGy/l9jgmH7afsBixDMLQKNBPZYZ2CgReBValqRRqBKKJ4yLEgR9zNSocfnhEMYiq045S5UK5AGpMN/QDgbc42ijvud3I4Guhs5uK9PPbt+Qlia2bIBQabhk/mwVegzVPyzcmwmlidJI+FTf/Yr3PfPoial4k860X5Z6DBcTpeuwVSW8dAPGB4Q4uvBaMcGZ5s5A3QWKi5SHuo/HlKzHJSPGnouKuiCS2fTZa7P5eYTdTwgFPeb+bRD2hNeRidIpBPFzZxyzTTvJrZijQaUqrPJJp7fURD0j/G3+XX3wpo01N5kru4hNCtBDgQUMBW4ZiovrMdyvGQc41JdFp6YLwG76TuIOzre9hZMYTcValB7mOlIMApu+0PLC5XmHZL0c6AAAAAA',
+  Uranus:'data:image/webp;base64,UklGRgoCAABXRUJQVlA4IP4BAAAwDACdASo4ADgAPlUijUUjoiGa/o2YOAVEoAtc/aiiWtxMgOU4k0XVhAyIVZ8Kj9IJgrDMS26CMcKj54iuaRxTButObc1OW4uF0KzaoJB+j2kRxzrS0227VJtz1zO9L4LPSCv94OinsBcAAP7/Gru2Tvg7wo3gzzWWvcsfhWBGO8lekSjiysQgC4OLXqRo6p8Ndfj1H+chDv9gHR9/sp5yKRHy9hnPzqubnNzQOcouqSGTqkhWPNBOkXm9tF9Fa4A+++UX6LNNgZVn2+cpgV7H4mMswcT1ybgInURTZufR4OPVqAXjBCUTu90dBZAx5LtKhbHgfrnxICA6rLjA+wgi/1WpXnkmpYFxAFQcjcEWz3R2j3Tv3VKwVq5tYpagnxWP/w/DHI/Mu3eexZDqwb+w55UUByPTFFw2AfTDkM7Dmm+wAedbg28hbyG/Ko4mV9v1v9bnb/v2/foNRJNXzHihSv+LU7eo1zXvd0LoNx4QGw5D3dR3YXv+hjaLHcO4C5ndnxt2KLmJC9/pEvEovQwIjVr+biaS/NkuqGoMR0wN/xDqrWmauZYLzRou4kNrZ7kiCIsY4deeVfl4XgU3Wnywt9ACfNmYxtysybdE3kf4uAO3puunmuDd6Vk6m+FIVDWkbsS1GoKWCzQbWFudrwC9LA32nCdJ4+a/JCcKAAA=',
+  Mercury:'data:image/webp;base64,UklGRkoBAABXRUJQVlA4ID4BAADwCACdASowADAAPlUgjEUjoiEePAQAOAVEtIBkbbcBs2zpTzLRcNIJ/a56bWOJr+LB1pA/S+Y8qKv9ed12w6P998iVaVuFPw5bKOdG1AyRQAD+/xrLlC7w2bhS0o0sEICxtt0gCIGePSUT0JuZPYqoUFm4y8/hkxJ+uwhUFFJI8vLpo91tW4wk9DR9riZxOEpaBmx5jImdnIbcaHGiDimBzE8L25+x80mo+uiPnusppuWYZqf9vWYvCvfn1EXTtgQa8KXFlpcm1r/B/xLnVtERl8zbqFwb/oadEa2cNsAwNwvvnKP7Au5OsPhU0/AbHQ3KbPrmPc+ipY3aTCKA3N/BzS97CAQJiaqoiMs2S/E7KB153m32/wbs3FcyTFhpayk+aE8BUsmw4DWIt8hR42w21VeJgCxD09DBvFixVAA=',
+  Saturn:'data:image/webp;base64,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',
+  Neptune:'data:image/webp;base64,UklGRpoCAABXRUJQVlA4II4CAACQDwCdASo4ADgAPlUgjEUjoiEa/o2YOAVEsgBhAsbrP0L/M8j+AF8/bx3bo2ZzZSliaXGuBDBS5vtNn4pDph1O2pIKpdzTzRIFKnXoU/HqW9M3n0gFng/mnyk3bQOomtReX0JMpUHaAtltcop5M57hSG1vDMezuJxzauJr6Kd+u0+ds4uAAP7/Grr5D/eyF80IDXKPFaMQB/E7BtDCIp+md6kYNCHqH+yxRYXCXT/HcTIu9F5STXbmkLnGxGJ25NExm4Qk5YHMdrbd1iIgN24UPtsZLJgp/F6PfIPyLgXipteewr7MhIWTePHGfPB1cHP8aknVwQXfD219MlgkQfJU0iusgDyzmRqReILt95I96+udjICOG/bK5ljUJvspVlXow4qRCA6+iOS1jq+X/jKotaoKBdFtE0mLAUKzM9SdPTvl3+mcikNTKtA+3InldFK1Vtce8SJJgMLmDr3P21ZgP7qWA24kZZdcL4Iaqir1gyNiZyFH0aXkEvjrWE2EmTzVDZKKP/ZLNSbh8+aPQ7Xgo/JgeQEOU1Gxgife3+MAT8C5lfXG1gJ5nNd+A2+8QlFoN31RsWv4jx2BogigXK92PKyx/kHBJyt/yxJYSLaKZA24yhM6e3ZYVo9WGlyk1Lxo+r62te2vPe3VITD213sSXQ938vtg+YCMysrOtzyppWxeNyqXxBLElcriyl+AmY2QiGTOtfIHzZ4rqeo5bktPyPKWxR1Q2xCmTm53CnUkqoRfhwKIvtu0u0Cpw3v2kCSXDgueDMUCm7rS+1tw3aCsiZ96yRt7eU+1Nl3N8wXBCbptrRE/v/W0hFt4X9adDR0MtDew6ieDEnIeJG+T8eoNwml0IClPxB/8I6E0AAA=',
+  Voyager1:'data:image/webp;base64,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'
+};
+const textureURLs={
+  Mercury:EMBEDDED_TEXTURES.Mercury,
+  Venus:EMBEDDED_TEXTURES.Venus,
+  Earth:EMBEDDED_TEXTURES.Earth,
+  Moon:EMBEDDED_TEXTURES.Moon,
+  Mars:EMBEDDED_TEXTURES.Mars,
+  Jupiter:EMBEDDED_TEXTURES.Jupiter,
+  Saturn:EMBEDDED_TEXTURES.Saturn,
+  Uranus:EMBEDDED_TEXTURES.Uranus,
+  Neptune:EMBEDDED_TEXTURES.Neptune,
+  Voyager1:EMBEDDED_TEXTURES.Voyager1
+};
+const textures={};
+function loadTexture(name,url,removeBlack=false){
+  const img=new Image(); img.crossOrigin='anonymous';
+  img.onload=()=>{
+    if(removeBlack){
+      const max=900, sc=Math.min(1,max/img.width,max/img.height), w=Math.max(1,Math.round(img.width*sc)), h=Math.max(1,Math.round(img.height*sc));
+      const off=document.createElement('canvas');off.width=w;off.height=h;const oc=off.getContext('2d');oc.drawImage(img,0,0,w,h);
+      const id=oc.getImageData(0,0,w,h), d=id.data;
+      for(let i=0;i<d.length;i+=4){const r=d[i],g=d[i+1],b=d[i+2];const lum=(r+g+b)/3; if(lum<18){d[i+3]=0}else if(lum<38){d[i+3]=Math.round((lum-18)/20*255)}}
+      oc.putImageData(id,0,0);textures[name]=off;
+    }else textures[name]=img;
+    const status=document.getElementById('textureStatus');
+    if(status){const ready=['Earth','Moon','Mars','Jupiter','Saturn','Voyager1'].filter(k=>textures[k]).length;status.textContent=`Realistic textures loaded: ${ready}/6 key objects`;status.classList.toggle('done',ready>=6)}
+    draw();
+  };
+  img.onerror=()=>{const status=document.getElementById('textureStatus');if(status)status.textContent='Some textures unavailable — colored fallback markers remain active.'};
+  img.src=url;
+}
+Object.entries(textureURLs).forEach(([name,url])=>loadTexture(name,url,(name==='Saturn'||name==='Voyager1')&&!url.startsWith('data:')));
+
+function drawFallbackSphere(s,r,fill,glow=0){ctx.beginPath();ctx.arc(s.x,s.y,r,0,TAU);ctx.fillStyle=fill;ctx.shadowBlur=glow;ctx.shadowColor=fill;ctx.fill();ctx.shadowBlur=0}
+function drawTexturedObject(name,s,size,opts={}){
+  const tex=textures[name];
+  if(!tex){drawFallbackSphere(s,size,opts.fallback||'#8da6c4',Math.max(4,size*1.8));return}
+  const Saturn=name==='Saturn', Voyager=name==='Voyager1';
+  const ar=(tex.width||1)/(tex.height||1);
+  let w=size*2,h=size*2;
+  if(Saturn){h=size*1.65;w=h*ar*0.72}
+  else if(Voyager){w=size*2.4;h=w/ar}
+  ctx.save();
+  if(!Saturn&&!Voyager){ctx.beginPath();ctx.arc(s.x,s.y,size,0,TAU);ctx.clip()}
+  // Gentle specular rim keeps the photographic texture legible against dark space.
+  const angle=opts.angle||0;ctx.translate(s.x,s.y);ctx.rotate(angle);ctx.drawImage(tex,-w/2,-h/2,w,h);ctx.restore();
+  if(!Voyager&&!Saturn){const g=ctx.createRadialGradient(s.x-size*.30,s.y-size*.34,1,s.x,s.y,size*1.15);g.addColorStop(0,'rgba(255,255,255,.18)');g.addColorStop(.45,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(0,0,0,.25)');ctx.beginPath();ctx.arc(s.x,s.y,size,0,TAU);ctx.fillStyle=g;ctx.fill()}
+}
+function moonState(date){
+  const earth=planetState(planets[2],date);
+  const days=(date-dates.launch)/DAY_S/1000;
+  const phase=(days/27.321661)*TAU+0.7;
+  const r=.0025696;
+  const q={x:r*Math.cos(phase),y:r*Math.sin(phase)*.95,z:r*.12*Math.sin(phase)};
+  return {x:earth.x+q.x,y:earth.y+q.y,z:earth.z+q.z};
+}
+function wrapLines(t,max){const out=[];let line='';for(const w of t.split(' ')){const n=line?line+' '+w:w;if(line&&ctx.measureText(n).width>max){out.push(line);line=w}else line=n}if(line)out.push(line);return out}
+function drawPhotoCameraStylized(){
+  ctx.clearRect(0,0,W,H);
+  const g=ctx.createRadialGradient(W*.5,H*.5,20,W*.5,H*.5,Math.max(W,H)*.75);g.addColorStop(0,'#091225');g.addColorStop(.72,'#02040a');g.addColorStop(1,'#000');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  const voyager=missionPosition(dates.photo), earth=planetState(planets[2],dates.photo);
+  const toEarth=vnorm(vsub(earth,voyager)), toSun=vnorm(vscale(voyager,-1));
+  const sep=angleDeg(toEarth,toSun), sepRad=sep*Math.PI/180;
+  // Put the Earth at boresight and derive the Sun location from the real heliocentric geometry.
+  const camUp0={x:0,y:0,z:1}; let right=vnorm(cross(camUp0,toEarth)); if(vlen(right)<1e-5) right={x:1,y:0,z:0}; const up=vnorm(cross(toEarth,right));
+  const sunX=dot(toSun,right),sunY=dot(toSun,up); const pxPerRad=Math.min(W,H)*6.0; const ex=W*.52,ey=H*.52; const sx=ex+sunX*sepRad*pxPerRad,sy=ey-sunY*sepRad*pxPerRad;
+  // Scattered sunlight rays intentionally stylized; the real Earth was very close to the Sun in the sky.
+  ctx.save();ctx.translate(sx,sy);ctx.rotate(Math.atan2(ey-sy,ex-sx));for(let i=-2;i<=2;i++){ctx.beginPath();ctx.moveTo(-W*.08,i*14);ctx.lineTo(W*.72,i*14+55);ctx.strokeStyle=i===0?'rgba(255,247,205,.30)':'rgba(255,247,205,.10)';ctx.lineWidth=i===0?2.1:1;ctx.stroke()}ctx.restore();
+  const sunG=ctx.createRadialGradient(sx,sy,4,sx,sy,82);sunG.addColorStop(0,'#fffbe2');sunG.addColorStop(.18,'#ffd86b');sunG.addColorStop(1,'rgba(255,204,95,0)');ctx.fillStyle=sunG;ctx.beginPath();ctx.arc(sx,sy,82,0,TAU);ctx.fill();
+  // Earth is deliberately enlarged for visibility; NASA notes it was about 0.12 pixel at this distance.
+  ctx.beginPath();ctx.arc(ex,ey,3.2,0,TAU);ctx.fillStyle='#72bfff';ctx.shadowBlur=16;ctx.shadowColor='#55b7ff';ctx.fill();ctx.shadowBlur=0;
+  ctx.font='11px Inter,system-ui,sans-serif';ctx.fillStyle='#cbd8ee';{const t='Earth · enlarged (real image ≈ 0.12 px)',tw=ctx.measureText(t).width;ctx.fillText(t,Math.min(ex+10,W-tw-24),ey-8)}
+  ctx.fillStyle='#8897b2';const cl=[...wrapLines('Camera boresight = Earth · Sun/Earth separation ≈ '+sep.toFixed(2)+'°',W-90),...wrapLines('Stylized reconstruction · scattered light and dot size are exaggerated',W-90)];
+  cl.forEach((t,i)=>ctx.fillText(t,20,H-timelineEl.offsetHeight-72-(cl.length-1-i)*16));
+  ctx.strokeStyle='rgba(220,235,255,.13)';ctx.lineWidth=1;if(W>640)ctx.strokeRect(20,20,W-40,H-40);
+}
+// Real Voyager 1 "Pale Blue Dot" photograph (NASA/JPL, 14 Feb 1990 — public domain), embedded so it works offline.
+const PALE_BLUE_DOT_SRC='data:image/webp;base64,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';
+const PALE_BLUE_DOT_EARTH={x:443/792,y:369/895}; // Earth's position inside the photo (inside the blue circle)
+const paleBlueDotImg=new Image();
+paleBlueDotImg.onload=()=>{if(photoMode)draw()};
+paleBlueDotImg.src=PALE_BLUE_DOT_SRC;
+function drawPhotoCamera(){
+  if(!(paleBlueDotImg.complete&&paleBlueDotImg.naturalWidth)){drawPhotoCameraStylized();return}
+  ctx.clearRect(0,0,W,H);ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
+  // Fit the whole photo inside the stage, leaving room for the frame and captions.
+  // Keep clear of the date pills (top) and the camera buttons + timeline (bottom).
+  const small=W<=640,capW=W-(small?28:48);ctx.font='11px Inter,system-ui,sans-serif';
+  const sepV=angleDeg(vnorm(vsub(planetState(planets[2],dates.photo),missionPosition(dates.photo))),vnorm(vscale(missionPosition(dates.photo),-1)));
+  const cap=small?[...wrapLines('Real photo · Voyager 1 · 14 Feb 1990 · ~6 billion km from Earth · NASA/JPL',capW),...wrapLines('Earth is the speck in the blue circle (≈ 0.12 px)',capW)]:[...wrapLines('Real photo · Voyager 1 narrow-angle camera · 14 Feb 1990 · ~6 billion km from Earth · NASA/JPL',capW),...wrapLines('Earth is the speck in the blue circle (≈ 0.12 px) · the bands are sunlight scattered in the camera optics · Sun/Earth separation ≈ '+sepV.toFixed(2)+'°',capW)];
+  const top=small?10:50,bottom=timelineEl.offsetHeight+72+(small||H<460?0:12)+cap.length*15,iw=paleBlueDotImg.naturalWidth,ih=paleBlueDotImg.naturalHeight,availH=Math.max(90,H-top-bottom);
+  const sc=Math.min((W-48)/iw,availH/ih),dw=iw*sc,dh=ih*sc,dx=(W-dw)/2,dy=top+(availH-dh)/2;
+  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+  ctx.drawImage(paleBlueDotImg,dx,dy,dw,dh);
+  ctx.strokeStyle='rgba(220,235,255,.18)';ctx.lineWidth=1;ctx.strokeRect(dx-.5,dy-.5,dw+1,dh+1);
+  const ex=dx+PALE_BLUE_DOT_EARTH.x*dw,ey=dy+PALE_BLUE_DOT_EARTH.y*dh;
+  ctx.font='11px Inter,system-ui,sans-serif';ctx.fillStyle='#cbd8ee';ctx.fillText('Earth',ex+Math.max(16,24*sc),ey-Math.max(10,16*sc));
+  ctx.fillStyle='#8897b2';ctx.textAlign='center';
+  cap.forEach((t,i)=>ctx.fillText(t,W/2,dy+dh+16+i*15));
+  ctx.textAlign='left';
+}
+// Đường bay và quỹ đạo tính một lần rồi dùng lại (trước đây tính lại ở mỗi khung hình)
+const ORBIT_PTS=planets.map(p=>Array.from({length:181},(_,i)=>{const th=TAU*i/180,rr=p.a0*(1-p.e0*p.e0)/(1+p.e0*Math.cos(th));return{x:rr*Math.cos(th),y:rr*Math.sin(th),z:0}}));
+const ROUTE_PTS=[[dates.launch,dates.jupiter],[dates.jupiter,dates.saturn],[dates.saturn,dates.end]].map(([a,b])=>Array.from({length:181},(_,i)=>missionPosition(new Date(a.getTime()+i/180*(b-a)))));
+let placed=[];
+function label(t,x,y,size){ // bỏ nhãn nào đè lên nhãn đã vẽ; phóng to thì nhãn hiện lại
+  const w=ctx.measureText(t).width;if(x+w>W-4)x=Math.max(4,W-4-w);
+  const r=[x-1,y-size,x+w+1,y+2];if(placed.some(q=>r[0]<q[2]&&r[2]>q[0]&&r[1]<q[3]&&r[3]>q[1]))return;
+  placed.push(r);ctx.fillText(t,x,y);
+}
+function draw(){
+  dirty=false;placed=[];
+  if(photoMode){drawPhotoCamera();return}
+  ctx.clearRect(0,0,W,H);
+  const grd=ctx.createRadialGradient(W*.5,H*.45,0,W*.5,H*.45,Math.max(W,H)*.63);grd.addColorStop(0,'#0d1730');grd.addColorStop(1,'#03050a');ctx.fillStyle=grd;ctx.fillRect(0,0,W,H);
+  // star field
+  let seed=1337;for(let i=0;i<130;i++){seed=(seed*1664525+1013904223)>>>0;const x=(seed/4294967296)*W;seed=(seed*1664525+1013904223)>>>0;const y=(seed/4294967296)*H;const a=.14+(seed%100)/700;ctx.fillStyle=`rgba(220,235,255,${a})`;ctx.fillRect(x,y,1,1)}
+  const sun=project({x:0,y:0,z:0});
+  if(document.getElementById('orbits').checked){
+    ORBIT_PTS.forEach(pts=>{ctx.beginPath();for(let i=0;i<pts.length;i++){const s=project(pts[i]);i?ctx.lineTo(s.x,s.y):ctx.moveTo(s.x,s.y)}ctx.strokeStyle='rgba(110,135,180,.12)';ctx.lineWidth=1;ctx.stroke()});
+  }
+  // solar ecliptic plane hint
+  ctx.strokeStyle='rgba(108,149,190,.07)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,sun.y);ctx.lineTo(W,sun.y);ctx.stroke();
+  // Voyager route: thick, high-contrast segments with encounter markers.
+  if(document.getElementById('trail').checked){
+    const segments=[
+      [dates.launch,dates.jupiter,'#70d6ff'],
+      [dates.jupiter,dates.saturn,'#ffd166'],
+      [dates.saturn,dates.end,'#d18cff']
+    ];
+    segments.forEach(([a,b,col],k)=>{ctx.beginPath();ROUTE_PTS[k].forEach((q,i)=>{const p=project(q);if(i===0)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y)});ctx.strokeStyle=col;ctx.lineWidth=3.2;ctx.shadowBlur=10;ctx.shadowColor=col;ctx.stroke();ctx.shadowBlur=0})
+  }
+  // Encounter halos
+  [dates.jupiter,dates.saturn].forEach((d,idx)=>{const p=project(missionPosition(d));const col=idx?'#ffd166':'#8ee7ff';ctx.beginPath();ctx.arc(p.x,p.y,16,0,TAU);ctx.strokeStyle=col+'44';ctx.lineWidth=1;ctx.stroke();ctx.beginPath();ctx.arc(p.x,p.y,9,0,TAU);ctx.strokeStyle=col+'99';ctx.stroke()});
+  // Event labels
+  const eventData=[['JUPITER',dates.jupiter,'#8ee7ff'],['SATURN',dates.saturn,'#ffd166'],['PALE BLUE DOT',dates.photo,'#d18cff']];
+  for(const [name,d,col] of eventData){const ep=project(missionPosition(d));ctx.fillStyle=col;ctx.font='10px Inter,system-ui,sans-serif';label(name,ep.x+10,ep.y-10,10);ctx.beginPath();ctx.moveTo(ep.x,ep.y);ctx.lineTo(ep.x+8,ep.y-8);ctx.strokeStyle=col+'99';ctx.lineWidth=1;ctx.stroke()}
+  // planets — photographic textures instead of flat dots (visual sizes are deliberately exaggerated)
+  const names={};planets.forEach((pl)=>{const r=planetState(pl,simDate),s=project(r);const base=pl.name==='Earth'?5.2:pl.name==='Jupiter'?10.5:pl.name==='Saturn'?10.5:(pl.name==='Uranus'||pl.name==='Neptune'?6.5:(pl.name==='Mars'?4.8:(pl.name==='Venus'?4.4:4.0)));drawTexturedObject(pl.name,s,base,{fallback:pl.color});if(document.getElementById('labels').checked){ctx.font='10px Inter,system-ui,sans-serif';ctx.fillStyle='#c4cee1';const dx=pl.name==='Saturn'?16:base+5;names[pl.name]=[s.x+dx,s.y+3]}});
+  // Moon: included as a real-textured satellite, placed on an exaggerated lunar orbit around Earth for visibility.
+  const ms=project(moonState(simDate));drawTexturedObject('Moon',ms,3.2,{fallback:'#b7b7b7'});if(document.getElementById('labels').checked){ctx.font='9px Inter,system-ui,sans-serif';ctx.fillStyle='#9eabc0';label('Moon',ms.x+7,ms.y-5,9)}
+  // Sun
+  const sg=ctx.createRadialGradient(sun.x,sun.y,1,sun.x,sun.y,22);sg.addColorStop(0,'#fff9d0');sg.addColorStop(.35,'#ffd76a');sg.addColorStop(1,'rgba(255,168,60,0)');ctx.fillStyle=sg;ctx.beginPath();ctx.arc(sun.x,sun.y,22,0,TAU);ctx.fill();ctx.fillStyle='#fff1ae';ctx.beginPath();ctx.arc(sun.x,sun.y,5,0,TAU);ctx.fill();
+  ctx.font='10px Inter,system-ui,sans-serif';ctx.fillStyle='#c4cee1';for(const n of ['Earth','Jupiter','Saturn','Uranus','Neptune','Mars','Venus','Mercury'])if(names[n])label(n,names[n][0],names[n][1],10);
+  // Voyager 1 — photographic spacecraft sprite, aligned roughly with its flight direction.
+  const vp=missionPosition(simDate),vs=project(vp),vv=missionVelocityAUperDay(simDate);
+  const vx=(vv.x-.32*vv.y), vy=(.78*vv.y+.44*vv.z);
+  drawTexturedObject('Voyager1',vs,9.5,{fallback:'#70d6ff',angle:Math.atan2(-vy,vx)});
+  ctx.beginPath();ctx.arc(vs.x,vs.y,11,0,TAU);ctx.strokeStyle='rgba(112,214,255,.40)';ctx.lineWidth=1;ctx.stroke();
+  if(document.getElementById('vectors').checked){const vel=missionVelocityAUperDay(simDate);const vn=vnorm(vel);const a=project(vp),b=project(vadd(vp,vscale(vn,1.2)));ctx.strokeStyle='#70d6ff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}
+}
+const sideEl=document.getElementById('side'),narrow=matchMedia('(max-width:900px)');
+function updateTable(){const rows=document.getElementById('planetRows');rows.innerHTML='';for(const p of planets){const r=planetState(p,simDate);const tr=document.createElement('tr');tr.innerHTML=`<td><span class="dot" style="background:${p.color}"></span>${p.name}</td><td>${fmtNum(r.r,3)}</td><td>${fmtNum(r.x,3)}</td><td>${fmtNum(r.y,3)}</td><td>${fmtNum(r.z,3)}</td>`;rows.appendChild(tr)}}
+function updateUI(){
+  const f=(simDate-dates.launch)/(dates.end-dates.launch);document.getElementById('timeSlider').value=Math.max(0,Math.min(1,f));
+  document.getElementById('dateReadout').textContent=fmtUTC(simDate);document.getElementById('dateBig').textContent=fmtUTC(simDate).replace(' UTC','');const ph=phaseName(simDate);document.getElementById('phaseReadout').textContent=ph;document.getElementById('phasePill').textContent=ph;document.getElementById('vPhase').textContent=ph.split(' ')[0];
+  const v=vlen(missionPosition(simDate));document.getElementById('speedReadout').textContent='Voyager: '+fmtNum(v,2)+' AU';document.getElementById('vDist').textContent=fmtNum(v,2)+' AU';
+  if(!updateUI.once){updateUI.once=true;const jt=calcTurn(dates.jupiter),st=calcTurn(dates.saturn);document.getElementById('jTurn').textContent=fmtNum(jt,1)+'°';document.getElementById('sTurn').textContent=fmtNum(st,1)+'°';
+  const jMax=theoreticalTurn('Jupiter'),sMax=theoreticalTurn('Saturn');document.getElementById('assistNote').innerHTML=`At Jupiter the mission-geometry curve bends about <b>${fmtNum(jt,1)}°</b>; a two-body patched-conic flyby at 4.89 R<sub>J</sub> with an illustrative 9.7 km/s v∞ permits up to about <b>${fmtNum(jMax,1)}°</b>. Saturn: <b>${fmtNum(st,1)}°</b> in the plotted geometry versus about <b>${fmtNum(sMax,1)}°</b> for 3.09 R<sub>S</sub> and 5.8 km/s v∞. The exact 3-D B-plane orientation is not reconstructed here.`}
+  const isPhoto=simDate.getTime()>=dates.photo.getTime()-2*60*60*1000;document.getElementById('cameraHUD').classList.toggle('show',isPhoto||photoMode);stageEl.classList.toggle('photo',photoMode);
+  document.getElementById('cameraState').textContent=photoMode?'Exposure sequence · Earth acquisition':'Attitude: turned back toward Earth';
+  if(!sideEl.classList.contains('open')&&narrow.matches){tableStale=true}else updateTable();
+  draw();
+}
+let lastUi=0,tableStale=false;
+function setDateFromSlider(){const f=+document.getElementById('timeSlider').value;simDate=new Date(dates.launch.getTime()+f*(dates.end-dates.launch));photoMode=false;updateUI()}
+document.getElementById('timeSlider').addEventListener('input',setDateFromSlider);
+function setPlayUI(on){const b=document.getElementById('playBtn'),m=document.getElementById('playMini');b.textContent=on?'❚❚ Pause':'▶ Play';b.classList.toggle('active',on);m.textContent=on?'❚❚':'▶'}
+function togglePlay(){playing=!playing;if(playing&&simDate>=dates.end)simDate=new Date(dates.launch);photoMode=false;turning=false;setPlayUI(playing);updateUI()}
+document.getElementById('playBtn').addEventListener('click',togglePlay);document.getElementById('playMini').addEventListener('click',togglePlay);
+const panelBtn=document.getElementById('panelBtn');
+function setPanel(open){sideEl.classList.toggle('open',open);panelBtn.setAttribute('aria-expanded',open);if(open&&tableStale){tableStale=false;updateTable()}}
+panelBtn.addEventListener('click',()=>setPanel(!sideEl.classList.contains('open')));document.getElementById('panelClose').addEventListener('click',()=>setPanel(false));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')setPanel(false)});
+stageEl.addEventListener('pointerdown',()=>setPanel(false));
+// trong khung hẹp, chọn một mốc ở bảng thì đóng bảng để thấy hình
+sideEl.addEventListener('click',e=>{if(narrow.matches&&e.target.closest('.enc button,#photoJump,#turnAnimBtn,#playBtn'))setPanel(false)});
+document.getElementById('resetBtn').addEventListener('click',()=>{playing=false;photoMode=false;setPlayUI(false);simDate=new Date(dates.launch);fitRoute();updateUI()});
+document.getElementById('speedSel').addEventListener('change',()=>{});
+document.querySelectorAll('.enc button').forEach(b=>b.addEventListener('click',()=>{const key=b.dataset.jump, d=encounter[key].date;simDate=new Date(d);photoMode=false;camera.follow=false;updateUI();playing=false;setPlayUI(false)}));
+function jumpPhoto(){playing=false;simDate=new Date(dates.photo);photoMode=false;camera.follow=false;fitRoute();updateUI();animateTurn();}
+document.getElementById('photoJump').addEventListener('click',jumpPhoto);
+document.getElementById('photoBtn').addEventListener('click',()=>{simDate=new Date(dates.photo);camera.follow=false;photoMode=true;turning=false;playing=false;setPlayUI(false);updateUI();document.getElementById('photoFlash').classList.add('on');setTimeout(()=>document.getElementById('photoFlash').classList.remove('on'),650)});
+document.getElementById('turnAnimBtn').addEventListener('click',animateTurn);
+function animateTurn(){simDate=new Date(dates.photo);photoMode=false;turning=true;turnStarted=performance.now();camera.follow=true;camera.zoom=1.1;document.getElementById('cameraHUD').classList.add('show');document.getElementById('cameraState').textContent='Attitude: turning 180° toward Earth…';document.getElementById('photoFlash').classList.remove('on');updateUI()}
+document.getElementById('overviewBtn').addEventListener('click',()=>{photoMode=false;turning=false;fitRoute();updateUI()});
+document.getElementById('followBtn').addEventListener('click',()=>{photoMode=false;turning=false;centerVoyager();updateUI()});
+document.getElementById('fitBtn').addEventListener('click',()=>{photoMode=false;turning=false;fitRoute();updateUI()});
+document.getElementById('recenterBtn').addEventListener('click',()=>{photoMode=false;turning=false;camera.follow=false;camera.cx=0;camera.cy=0;fitRoute();updateUI()});
+document.getElementById('zoomIn').addEventListener('click',()=>{camera.zoom*=1.28;clampZoom();draw()});
+document.getElementById('zoomOut').addEventListener('click',()=>{camera.zoom/=1.28;clampZoom();draw()});
+canvas.addEventListener('wheel',e=>{e.preventDefault();camera.zoom*=e.deltaY<0?1.12:.89;clampZoom();draw()},{passive:false});
+const pts=new Map();let pinch=0,before=[0,0];
+canvas.addEventListener('pointerdown',e=>{pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pts.size===1)before=[camera.cx,camera.cy];try{canvas.setPointerCapture(e.pointerId)}catch(_){}pinch=0});
+canvas.addEventListener('pointermove',e=>{
+  const p=pts.get(e.pointerId);if(!p)return;
+  const n=pts.size,dx=(e.clientX-p.x)/n,dy=(e.clientY-p.y)/n;p.x=e.clientX;p.y=e.clientY;
+  if(photoMode)return;
+  if(n===2){const [a,b]=[...pts.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch>0&&d>0){camera.zoom*=d/pinch;clampZoom()}pinch=d}
+  if(!camera.follow){const k=Math.min(W,H*.96)/(2*31.5)*camera.zoom;camera.cx-=dx/k;camera.cy+=dy/k}
+  dirty=true;
+});
+const release=e=>{if(e.type==='pointercancel'&&pts.size===1&&!camera.follow){[camera.cx,camera.cy]=before;dirty=true}pts.delete(e.pointerId);pinch=0};['pointerup','pointercancel','lostpointercapture'].forEach(t=>canvas.addEventListener(t,release));
+['orbits','labels','trail','vectors'].forEach(id=>document.getElementById(id).addEventListener('change',()=>{dirty=true}));
+function loop(ts){const dt=Math.min(80,ts-lastTs);lastTs=ts;updateCameraFollow();if(turning&&ts-turnStarted>1800){turning=false;photoMode=true;document.getElementById('cameraState').textContent='Exposure sequence · Earth acquisition';document.getElementById('photoFlash').classList.add('on');setTimeout(()=>document.getElementById('photoFlash').classList.remove('on'),650)}if(playing){const speed=+document.getElementById('speedSel').value;simDate=new Date(simDate.getTime()+dt*speed*DAY_S*0.015);if(simDate>=dates.end){simDate=new Date(dates.end);playing=false;setPlayUI(false)}}const busy=playing||turning||camera.follow;if(busy&&ts-lastUi>90){updateUI();lastUi=ts}else if(busy||dirty)draw();requestAnimationFrame(loop)}
+fitRoute();clampZoom();updateUI();requestAnimationFrame(loop);
+</script>
+</body>
+</html>

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bản đồ bấm được</title>
+<style>
+html,body{height:100%}body{margin:0;display:flex;flex-direction:column;height:100dvh;font-family:Arial,sans-serif;color:#1b2333;background:#f7f8fb}
+.bar{flex:none;z-index:2;display:flex;gap:8px;align-items:center;padding:8px 10px;background:#14213d;color:#f3f5fa;font-size:13px}
+.bar button{font:inherit;color:#c9d1e4;background:#22325a;border:0;border-radius:999px;padding:5px 14px;cursor:pointer}
+.bar button[aria-pressed="true"]{background:#f3f5fa;color:#14213d}
+.bar span{margin-left:auto;color:#a7b0c4}
+#out{flex:1;min-height:0;overflow:auto;padding:10px;overscroll-behavior:auto}#out svg{display:block;height:auto;max-width:none}
+#out svg g.graph>polygon[fill="white"]{fill:transparent}
+.msg{padding:16px;color:#5b6577}
+#toast{position:fixed;left:10px;right:10px;bottom:10px;background:#14213d;color:#fff;padding:10px 12px;border-radius:8px;font-size:13px;display:none}
+#toast a{color:#e0a526;word-break:break-all}
+.bar button{min-height:32px;white-space:nowrap;touch-action:manipulation}
+#zoom{position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));display:flex;gap:6px;z-index:2}#zoom[hidden]{display:none}
+#zoom button{width:38px;height:38px;border:1px solid #cfd6e4;border-radius:10px;background:#fff;color:#14213d;font:600 17px Arial,sans-serif;cursor:pointer;touch-action:manipulation}
+/* Danh sách: cách xem chính trên điện thoại */
+.tree{max-width:760px;margin:0 auto;font-size:15px;line-height:1.35}
+.tree .root{display:block;text-align:center;background:#222;color:#fff;border-radius:10px;padding:11px;text-decoration:none;font-weight:700}
+.tree>details{margin-top:8px;border-radius:10px;overflow:hidden;background:#fff;border:1px solid #dfe4ee;border-left:5px solid var(--c)}
+.tree summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;padding:4px 12px;font-weight:700;color:var(--c)}
+.tree summary::-webkit-details-marker{display:none}
+.tree summary::after{content:"";margin-left:auto;width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .15s;flex:none}
+.tree details[open]>summary::after{transform:rotate(-135deg)}
+.tree ul{list-style:none;margin:0;padding:0 8px 8px 8px}.tree ul ul{padding:0 0 0 14px;margin-left:10px;border-left:2px solid #e6eaf2}
+.tree li a,.tree li b{display:flex;align-items:center;min-height:42px;padding:3px 10px;border-radius:8px;color:#1b2333;text-decoration:none;font-weight:400}
+.tree li a::after{content:"↗";margin-left:auto;padding-left:10px;color:#9aa5ba}
+.tree li a:active{background:#eef2fa}@media(hover:hover){.tree li a:hover{background:#eef2fa}}
+.tree li .empty{color:#8a93a5}.tree li b{color:#5b6577;font-weight:600}
+@media(max-width:560px){.bar{gap:6px;padding:7px 8px}.bar button{padding:5px 12px}.bar span{display:none}}
+</style>
+</head><body>
+<div class="bar"><button data-k="list" aria-pressed="false">Danh sách</button><button data-k="graphviz" aria-pressed="false">Graphviz</button><button data-k="d2" aria-pressed="false">D2</button><span>Bấm vào ô trắng để mở trang</span></div>
+<div id="out"><div class="msg">Đang vẽ sơ đồ…</div></div>
+<div id="zoom" hidden><button data-z="out" aria-label="Thu nhỏ">−</button><button data-z="fit" aria-label="Vừa khung" title="Vừa khung">⤢</button><button data-z="in" aria-label="Phóng to">+</button></div>
+<div id="toast"></div>
+<script>
+const DATA = {"g":[["g1","Hồ sơ 4 nhân vật","#5c677d",[["s1","SECTOR 1: Iko","3ca6029a75348019a3e8f54be2decaca","📁 SECTOR 1: IKO KIRINO",1],["s2","SECTOR 2: Rikka","3ca6029a7534808d93e1ce9c71e10fba","📁 SECTOR 2: RIKKA INOHANA",0,[["s2a","Bí ẩn Rikka giấu Arisu","3ca6029a7534803298aedd31d09b03a6","giải mã những bí ẩn mà rikka đang thực sự che giấu đối với arisu yamabuki"],["s2b","Hành động bất thường","3ca6029a7534805bb5d8e29962acebc2","Những hành động bất thường của rikka"],["s2c","Cảm xúc Rikka che giấu","3ca6029a753480fb9603cad95e25cb4e","Những lần cảm xúc của rikka bị che giấu có chủ ý khi đối diện với arisu"]]],["s3","SECTOR 3: Nene","3ca6029a75348077a8cfdd9e4430b896","📁 SECTOR 3: NENE HIMEKAWA",1],["s4","SECTOR 4: Shinobu","3ca6029a75348089867bfd8939465731","📁 SECTOR 4: SHINOBU UZUKI",1]]],["g2","Apollo và thiên văn","#1d6fa5",[["lp","Lagrange point (ch105–107)","3ca6029a753480aa9d7fd4785085b346","Apollo: Lagrange point (105-107)",0,[["lpk","Kiến thức Lagrange point","3ca6029a7534804097b9fe82e43c9baf","Kiến thức Lagrange point"],["lpv","Vị trí đứng của các cô gái","3ca6029a753480eb9f14eb027a4453a3","Phân tích vị trí đứng của các cô gái ở điểm lagrange point",0,[["lv1","Apollo","3ca6029a753480fa8343fa3b2e37e715","Lagrange point: Apollo"],["lv2","Rikka","3ca6029a753480e1bf84de4bbccd6913","Lagrange point: Rikka Inohana"],["lv3","Iko","3ca6029a753480ba8175e5b3afedb668","Lagrange point: Iko Kirino"],["lv4","Nene","3ca6029a753480ab89b3d551382d6953","Lagrange point: Nene Himekawa"],["lv5","Shinobu","3ca6029a753480248d94ef72cf88e3ad","Lagrange point: Shinobu Uzuki"],["lv6","Arisu","3ca6029a7534809ea7f6c12d6b793b37","Lagrange point: Arisu Yamabuki"]]]]],["mm","Mission Mode (ch50)","3cb6029a753480d08d3cc03a6d27a628","Apollo: Apollo Mission Mode Selection (chap 50 review)",0,[["mm1","4 phương án của NASA","3d86029a75348058af4be29da995979d","Những gì về 4 phương án tiếp cận mặt trăng trong sứ mệnh Apollo của Nasa"],["mm2","Sơ đồ ghép ban đầu","3eb6029a753481d9b15eee6b4cbd04c1","Sơ đồ ghép ban đầu (chap 50 review)"],["mm3","Shinobu ↔ LOR, arc sụp đổ","3eb6029a75348140888fe1a98eae75e8","Shinobu ↔ LOR trong arc sụp đổ: người ở lại trên quỹ đạo (chap 10 → 132)"]]],["mc","Mary Christmas (ch113–118)","3ca6029a753480619920daa5a3c60eda","Apollo: Mary christmas (honey and viewer 2) (chap 113-118)",1],["ws","Apollo và người vợ","3ca6029a75348050b5e1f1b91bfde22a","Apollo: Why Separating Apollo and the Wife Violates Narrative Logic",1]]],["g3","Vở kịch As You Like It","#7b4ea3",[["ay","As You Like It (ch60–69)","3ca6029a7534801baec2c3b7cc5e8e04","Apollo: As you like it (chap 60-69)",0,[["ay1","Vở kịch: nguồn gốc, diễn biến","3cc6029a7534806eb2f0fd66fcc60abf","Vở kịch As you like it, nguồn gốc, diễn biến"],["ay2","Vở kịch CLB: tình cờ hay sắp đặt?","3cc6029a753480ccb04ce579c716ec74","Vở kịch As you like it của Câu lạc bộ Phát thanh đã diễn: tình cờ hay là sắp đặt có chủ ý về diễn biến lâu dài?",0,[["ay21","Giải mã chap 68","3d46029a753480ad8864ce37bc6a5548","Giải mã chap 68, những gì cần được ẩn ý ngầm của tác giả"]]],["ay3","Vở kịch lớn của cả bộ","3df6029a753480de9975ef6f5ca99a78","2. Vở kịch lớn mà cả bộ manga đang đi theo"]]]]],["g4","Tuyến Shinobu","#b5487a",[["sh","Shinobu chưa thua (ch126–127)","3d56029a75348025a631ec9b5ffe4e31","End girl future, Shinobu Uzuki didn't lose, how the author tricked us (Ch 126 and Ch 127)",0,[["sh1","1. Vì sao ch126–127 liền nhau","3db6029a753480fd86eacb5237e19533","1. Nguyên nhân dẫn đến việc chap 126 và chap 127 thành 2 chap liên tiếp"],["sh2","2. Những sợi xích bị ẩn giấu","3db6029a753480cea6e7e2801b3abdef","2. Những sợi xích quan trọng đã bị ẩn giấu bởi tác giả",0,[["sh21","Ý nghĩa thiên văn","3dd6029a75348097b022e96b54ce7ebe","Phân tích tầng nghĩa của việc chuyển đổi này, ý nghĩa thiên văn"]]]]]]],["g5","Trapezium (ch129–131)","#8a5a2b",[["tc","Trapezium Chocolate","3e56029a75348135a74dc9d99b2970df","Trapezium Chocolate (chap 129–131)",0,[["tc1","1. Trapezium là gì?","3e56029a753481468dcbe436bc4f04b2","1. Trapezium là gì? Giải thích khoa học"],["tc2","2. Bốn hộp sô-cô-la","3e56029a753481af9717f7c20f20bef5","2. Bốn cô gái và những hộp sô-cô-la"],["tc3","3. Ch131: sao đôi thiên thực","3e56029a753481568f53e9588f8bd8f3","3. Chap 131: những dấu hiệu của sao đôi thiên thực"],["tc4","4. Bốn cách tặng sô-cô-la","3e96029a753481bf98a0f6b80a61ca7c","4. Bốn cách tặng sô-cô-la và bốn phương án lên Mặt Trăng"]]]]],["g6","Arc sự nghiệp và sụp đổ","#c0392b",[["ca","Career turning points","3df6029a7534803cac93c20088f6aa38","Career defining turning points for 3 Girls (Rikka, Iko, Nene)",0,[["ca1","Arc sự nghiệp đi thế nào","3df6029a753480ae9d98f2a8a2fb8c63","Về Arc sự nghiệp của 3 gái (Rikka, Iko, Nene): nó đang trên đà phát triển thế nào?"],["ca2","Sụp đổ dự báo trước","","",0,[["ca21","Nene","3df6029a7534804cbd7aca45c8514d40","Sự sụp đổ sự nghiệp của Nene được ẩn giấu thế nào?"],["ca22","Iko","3df6029a75348177a11dc15b05fe455f","Sự sụp đổ sự nghiệp của Iko được ẩn giấu thế nào?"],["ca23","Rikka","3df6029a7534810f96d5dea5d9005ea6","Sự sụp đổ sự nghiệp của Rikka được ẩn giấu thế nào?"]]]]]]]],"x":[["mm","ca"],["ay","ca"],["tc","mm"],["mm3","ca1"],["ca1","ay3"],["mm2","tc4"],["sh21","tc3"]]};
+const P = "https://app.notion.com/p/", ROOT = "MAYONAKA HEART TUNE", ROOTID = "3ca6029a753480cf97c1daced307609e";
+const q = s => s.replace(/"/g, '\\"');
+function dot(){
+  const D = ['digraph{rankdir=LR;nodesep=.15','node[shape=box style="rounded,filled" fillcolor=white fontname=Arial fontsize=11]','edge[arrowhead=none color="#999999"]',
+    `R[label="${ROOT}" URL="${P}${ROOTID}" fillcolor="#222222" fontcolor=white fontsize=13]`];
+  const walk = (par, items, out) => items.forEach(([k,lab,pid,full,empty,kids]) => {
+    const a = [`label="${q(lab)}"`];
+    if (pid) a.push(`URL="${P}${pid}" tooltip="${q(full)}"`); else a.push('style=rounded fontcolor="#666666"');
+    if (empty) a.push('style="rounded,dashed" fontcolor="#888888"');
+    out.push(`${k}[${a.join(" ")}]`, `${par}->${k}`); if (kids) walk(k, kids, out);
+  });
+  DATA.g.forEach(([g,lab,col,items]) => {
+    D.push(`${g}[label="${lab}" fillcolor="${col}" color="${col}" fontcolor=white]`, `R->${g}[color="${col}" penwidth=2]`);
+    const body = []; walk(g, items, body);
+    D.push(`subgraph{node[color="${col}"] edge[color="${col}"]`, ...body.map(b => "  " + b), "}");
+  });
+  D.push('edge[style=dashed color="#bbbbbb" constraint=false]', ...DATA.x.map(([a,b]) => `${a}->${b}`), "}");
+  return D.join("\n") + "\n";
+}
+function d2(){
+  const Q = ['vars: {d2-config: {layout-engine: elk}}','direction: right','classes: {'];
+  DATA.g.forEach(([g,lab,col]) => Q.push(`  ${g}: {style: {stroke: "${col}"; fill: white}}`, `  e${g}: {style.stroke: "${col}"}`));
+  Q.push('  empty: {style: {stroke-dash: 4; font-color: "#888888"; fill: white}}','  x: {style: {stroke: "#bbbbbb"; stroke-dash: 4}}','}',
+    `R: "${ROOT}" {link: "${P}${ROOTID}"; style: {fill: "#222222"; font-color: white; border-radius: 6}}`);
+  const walk = (par, items, g, col) => items.forEach(([k,lab,pid,full,empty,kids]) => {
+    const a = [`class: ${empty ? "empty" : g}`];
+    if (empty) a.push(`style.stroke: "${col}"`);
+    if (pid) a.push(`link: "${P}${pid}"`); else a.push('style.font-color: "#666666"');
+    Q.push(`${k}: "${q(lab)}" {${a.join("; ")}}`, `${par} -- ${k}: {class: e${g}}`); if (kids) walk(k, kids, g, col);
+  });
+  DATA.g.forEach(([g,lab,col,items]) => { Q.push(`${g}: "${lab}" {style: {fill: "${col}"; stroke: "${col}"; font-color: white}}`, `R -- ${g}: {class: e${g}}`); walk(g, items, g, col); });
+  DATA.x.forEach(([a,b]) => Q.push(`${a} -- ${b}: {class: x}`));
+  return Q.join("\n") + "\n";
+}
+const out = document.getElementById("out"), toast = document.getElementById("toast"), cache = {};
+function wire(svg){
+  svg.querySelectorAll("a").forEach(a => {
+    a.setAttribute("target", "_blank"); a.setAttribute("rel", "noopener");
+    a.addEventListener("click", e => {
+      const url = a.getAttribute("href") || a.getAttributeNS("http://www.w3.org/1999/xlink", "href");
+      e.preventDefault();
+      const w = window.open(url, "_blank", "noopener");
+      if (w === null) { toast.innerHTML = 'Notion chặn mở tab từ khung nhúng. Mở trang này: <a href="' + url + '" target="_blank" rel="noopener">' + url + '</a>'; toast.style.display = "block"; setTimeout(() => toast.style.display = "none", 8000); }
+    });
+  });
+}
+// Thư viện vẽ Graphviz khá nặng: chỉ tải khi thật sự mở thẻ Graphviz
+let vizLib; const loadViz = () => vizLib = vizLib || new Promise((ok, no) => { const t = document.createElement("script"); t.src = "https://cdn.jsdelivr.net/npm/@viz-js/viz@3.31.0/dist/viz-global.js"; t.onload = ok; t.onerror = () => { vizLib = null; no(new Error("không tải được thư viện")); }; document.head.append(t); });
+const h = t => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+function list(){
+  const a = (pid, lab, full, cls) => `<a class="${cls || ""}" href="${P}${pid}" title="${h(full || lab)}" target="_blank" rel="noopener">${h(lab)}</a>`;
+  const ul = items => "<ul>" + items.map(([k, lab, pid, full, empty, kids]) => "<li>" + (pid ? a(pid, lab, full, empty ? "empty" : "") : `<b>${h(lab)}</b>`) + (kids ? ul(kids) : "") + "</li>").join("") + "</ul>";
+  return '<div class="tree">' + a(ROOTID, ROOT, "", "root") + DATA.g.map(([g, lab, col, items]) => `<details open style="--c:${col}"><summary>${h(lab)}</summary>${ul(items)}</details>`).join("") + "</div>";
+}
+const zoomBox = document.getElementById("zoom"); let svgW = 0, zoom = 1, now = "";
+function setZoom(z){
+  const svg = out.querySelector("svg"); if (!svg) return;
+  const old = zoom, cx = (out.scrollLeft + out.clientWidth / 2) / old, cy = (out.scrollTop + out.clientHeight / 2) / old;
+  zoom = Math.max(.25, Math.min(3, z)); svg.style.width = Math.round(svgW * zoom) + "px";
+  out.scrollLeft = cx * zoom - out.clientWidth / 2; out.scrollTop = cy * zoom - out.clientHeight / 2;
+}
+const fitZoom = () => Math.min(1, (out.clientWidth - 22) / svgW);
+zoomBox.addEventListener("click", e => { const z = e.target.dataset.z; if (z) setZoom(z === "fit" ? fitZoom() : zoom * (z === "in" ? 1.25 : .8)); });
+async function render(k){
+  now = k; zoomBox.hidden = true;
+  if (k === "list") { out.innerHTML = list(); out.scrollTop = 0; wire(out); return; }
+  out.innerHTML = '<div class="msg">Đang vẽ sơ đồ…</div>';
+  try {
+    if (!cache[k]) {
+      if (k === "graphviz") { await loadViz(); const viz = await Viz.instance(); cache[k] = viz.renderString(dot(), {format: "svg"}); }
+      else { const r = await fetch("https://kroki.io/d2/svg", {method: "POST", headers: {"Content-Type": "text/plain"}, body: d2()}); if (!r.ok) throw new Error("kroki " + r.status); cache[k] = await r.text(); }
+    }
+    if (now !== k) return;                 // người xem đã đổi thẻ trong lúc chờ
+    out.innerHTML = cache[k].replace(/<\?xml[^>]*>/, "");
+    const svg = out.querySelector("svg"); svg.removeAttribute("height");
+    const vb = svg.viewBox.baseVal; svgW = (vb && vb.width || 960) * (k === "d2" ? 0.62 : 1);
+    wire(svg); zoomBox.hidden = false;
+    zoom = Math.max(.72, fitZoom()); svg.style.width = Math.round(svgW * zoom) + "px";   // không nhỏ hơn mức còn đọc được chữ
+    // bắt đầu ở ô gốc (giữa mép trái)
+    const root = [...svg.querySelectorAll("text")].find(t => t.textContent.includes(ROOT));
+    if (root) { const r = root.getBoundingClientRect(), o = out.getBoundingClientRect(); out.scrollTop += r.top + r.height / 2 - o.top - o.height / 2; out.scrollLeft = 0; }
+  } catch (e) { if (now === k) out.innerHTML = '<div class="msg">Không vẽ được bản ' + k + ' (' + e.message + '). Dùng liên kết "Mở bản đồ bấm được" ở trang Notion.</div>'; }
+}
+function pick(k){ document.querySelectorAll(".bar button").forEach(x => x.setAttribute("aria-pressed", x.dataset.k === k)); render(k); }
+document.querySelectorAll(".bar button").forEach(b => b.addEventListener("click", () => pick(b.dataset.k)));
+pick(innerWidth < 640 ? "list" : "graphviz");      // điện thoại mở danh sách trước, PC mở sơ đồ
+window.__src = {dot, d2};
+</script></body></html>
