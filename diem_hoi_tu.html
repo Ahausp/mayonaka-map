@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Điểm hội tụ | Mayonaka Heart Tune</title>
+<meta name="description" content="Các mạch phân tích Mayonaka Heart Tune nối theo số chap: điểm Lagrange, bốn phương án Apollo, As You Like It, người vợ, danh tính Apollo và sự nghiệp ba cô gái.">
+<meta property="og:title" content="Điểm hội tụ">
+<meta property="og:description" content="Sáu mạch phân tích Mayonaka Heart Tune đang dẫn về đâu.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--night:#0c1430;--plate:#141f45;--plate-2:#1b2958;--line:#2a3a72;--moon:#ece6d3;--dim:#94a0c4;--amber:#f2b84b;
+  --sans:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--serif:"Old Standard TT",Georgia,"Times New Roman",serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;height:100dvh;background:var(--night);color:var(--moon);font:400 14px/1.55 var(--sans);overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--amber)}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+[hidden]{display:none!important}
+
+.app{display:grid;height:100%;grid-template:auto minmax(0,1fr)/minmax(0,1fr) 370px;grid-template-areas:"bar bar" "stage panel"}
+.bar{grid-area:bar;display:flex;align-items:center;gap:8px 16px;padding:10px 16px;border-bottom:1px solid var(--line)}
+.bar h1{margin:0;font:400 26px/1 var(--serif);white-space:nowrap}
+.bar p{margin:3px 0 0;color:var(--dim);font-size:12.5px}
+.chain{display:flex;align-items:center;margin-left:auto;font-size:12.5px;white-space:nowrap}
+.chain a{color:var(--dim);text-decoration:none;padding:6px 2px}
+.chain a+a::before{content:"";display:inline-block;width:18px;height:1px;margin:0 8px;vertical-align:middle;background:var(--line)}
+.chain a:hover{color:var(--moon)}
+.chain a[aria-current]{color:var(--moon);font-weight:600}
+.tools{display:flex;gap:8px;flex:none}
+.seg{display:inline-flex;background:var(--plate);border:1px solid var(--line);border-radius:999px;padding:3px}
+.seg button{border:0;background:none;color:var(--dim);padding:5px 12px;border-radius:999px;font-size:12.5px;font-weight:500}
+.seg button[aria-pressed="true"]{background:var(--moon);color:var(--night)}
+.btn{border:1px solid var(--line);background:var(--plate-2);border-radius:8px;padding:6px 12px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.btn.main{background:var(--amber);border-color:var(--amber);color:var(--night)}
+.btn:disabled{opacity:.35;cursor:default}
+
+.stage{grid-area:stage;position:relative;overflow:hidden auto;overscroll-behavior:contain}
+#so{display:block}
+#so text{font-family:var(--sans)}
+.nut{cursor:pointer}
+.nut:focus{outline:none}
+.nut:focus-visible .vong{stroke:var(--amber);stroke-width:2;opacity:1}
+.vong{fill:none;stroke:var(--moon);stroke-width:1.5;opacity:0}
+.nut.chon .vong,.nut:hover .vong{opacity:1}
+.mach-g{transition:opacity .2s}
+.loc .mach-g:not(.bat){opacity:.2}
+.ten-mach{cursor:pointer;font-weight:600;font-size:12.5px}
+.cach{grid-area:stage;align-self:end;justify-self:end;margin:0 14px 14px;z-index:6;display:none}
+.tip{position:absolute;z-index:5;max-width:230px;background:var(--plate);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:12.5px;line-height:1.4;pointer-events:none;opacity:0;transition:opacity .12s}
+.tip.on{opacity:1}
+.tip small{display:block;color:var(--dim);font-size:11.5px}
+
+.ds{max-width:760px;margin:0 auto;padding:18px 20px 60px}
+.ds h2{font:400 25px/1.15 var(--serif);margin:34px 0 4px;color:var(--c)}
+.ds h2:first-child{margin-top:4px}
+.ds>p{margin:0 0 8px;color:var(--dim);max-width:62ch}
+.dong .nhan{margin-bottom:0}
+.dong{display:grid;grid-template-columns:62px 1fr;gap:12px;width:100%;text-align:left;border:0;border-top:1px solid rgba(42,58,114,.75);background:none;padding:11px 0}
+.dong:hover b{text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--c)}
+.dong .so{font:400 19px/1.25 var(--serif);color:var(--c)}
+.dong .so small{display:block;font:500 11.5px/1.35 var(--sans)}
+.dong b{font-weight:600}
+.dong p{margin:3px 0 7px;color:var(--dim);font-size:13px;max-width:62ch}
+
+.panel{grid-area:panel;border-left:1px solid var(--line);background:var(--plate);overflow-y:auto;overscroll-behavior:contain;padding:18px 20px calc(24px + env(safe-area-inset-bottom))}
+.panel h2{margin:0 0 6px;font:400 28px/1.12 var(--serif)}
+.panel h3{margin:20px 0 6px;font-size:13px;font-weight:600}
+.panel p{margin:0 0 10px;max-width:62ch}
+.phu{color:var(--dim);font-size:12.5px}
+.mk{display:inline-flex;align-items:center;gap:7px;color:var(--c);font-weight:600;font-size:13px;border:0;background:none;padding:0;margin-bottom:8px}
+.mk:hover{text-decoration:underline;text-underline-offset:3px}
+.nhan{display:inline-block;font-size:11.5px;font-weight:600;border:1px solid var(--line);border-radius:4px;padding:1px 7px;margin:0 6px 10px 0;color:var(--dim)}
+.nhan.truyen{color:var(--amber);border-color:rgba(242,184,75,.55)}
+.nhan.dung{color:#8fe0a8;border-color:rgba(143,224,168,.5)}
+.nhan.sai{color:#ffb0a6;border-color:rgba(255,176,166,.5)}
+.bac{border-left:2px solid var(--line);padding-left:11px;color:var(--dim)}
+.bac b{color:var(--moon);font-weight:600;display:block;font-size:12.5px}
+.doc{display:inline-block;margin:2px 0 6px;font-weight:600;text-underline-offset:3px;text-decoration-color:rgba(242,184,75,.4)}
+.hang{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.hang.hai{justify-content:space-between}
+.lm{list-style:none;margin:0;padding:0}
+.lm button{display:grid;grid-template-columns:12px 1fr auto;gap:10px;align-items:baseline;width:100%;text-align:left;border:0;border-top:1px solid rgba(42,58,114,.8);background:none;padding:9px 0}
+.lm i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.lm button:hover b{text-decoration:underline;text-underline-offset:3px}
+.lm b{font-weight:600}
+.lm span{color:var(--dim);font-size:12.5px}
+.lm.con button{grid-template-columns:52px 1fr}
+.lm.con .so{color:var(--c);font:400 17px/1.3 var(--serif)}
+.lm.con .so small{font:500 11px/1.3 var(--sans);display:block}
+.kh{display:grid;grid-template-columns:24px 1fr;gap:6px 8px;font-size:12.5px;color:var(--dim);align-items:center}
+.ve{margin:0 0 14px;padding:0;list-style:none}
+.ve li{border-top:1px solid rgba(42,58,114,.8);padding:9px 0}
+.ve b{font-weight:600;display:block}
+.dongx{display:none}
+form{display:grid;gap:11px}
+label{display:grid;gap:4px;font-size:12.5px;color:var(--dim)}
+input,select,textarea{background:var(--night);color:var(--moon);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:13.5px;width:100%}
+textarea{resize:vertical}
+.doi{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.loi{color:#ffb0a6;margin:0;font-size:12.5px}
+.loi:empty{display:none}
+ol.buoc{margin:0 0 12px;padding-left:20px}
+ol.buoc li{margin-bottom:7px}
+.ma{font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-word;background:var(--night);border:1px solid var(--line);border-radius:8px;padding:9px;max-height:170px;overflow:auto;margin:0 0 10px}
+.toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--moon);color:var(--night);font-weight:600;font-size:13px;border-radius:8px;padding:8px 14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50}
+.toast.on{opacity:1}
+
+@media (max-width:1180px) and (min-width:1000px){.app{grid-template-columns:minmax(0,1fr) 330px}.bar p{display:none}}
+@media (max-width:999px){
+  .app{grid-template:auto minmax(0,1fr)/minmax(0,1fr);grid-template-areas:"bar" "stage"}
+  .bar{padding:8px 12px}.bar p{display:none}.bar h1{font-size:22px}
+  .panel{position:fixed;right:0;top:0;bottom:0;width:min(400px,94vw);z-index:20;border-left:1px solid var(--line);transform:translateX(105%);visibility:hidden;transition:transform .22s ease,visibility .22s}
+  .panel.mo{transform:none;visibility:visible}
+  .dongx{display:block;position:sticky;top:0;float:right;width:38px;height:38px;border:1px solid var(--line);background:var(--plate-2);border-radius:8px;z-index:1}
+  .cach{display:block}
+  .embedded .bar{padding-right:50px}
+}
+@media (max-width:719px){
+  .bar{flex-wrap:wrap}
+  .bar>div:first-child{flex:1}
+  .chain{order:3;width:100%;margin:0;font-size:12px}.chain a{padding:2px 0}.chain a+a::before{width:12px;margin:0 6px}
+  .seg button{padding:6px 10px}
+  .btn{padding:7px 10px}
+}
+@media (max-width:380px){.bar h1{font-size:19px}.seg button{padding:6px 8px;font-size:12px}}
+@media (pointer:coarse){input,select,textarea{font-size:16px}.btn{min-height:36px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="bar">
+    <div><h1>Điểm hội tụ</h1><p>Các mạch phân tích Mayonaka Heart Tune, nối theo số chap</p></div>
+    <nav class="chain" aria-label="Ba trang nối tiếp">
+      <a href="https://ahausp.github.io/langrage_point/">Điểm Lagrange</a>
+      <a href="https://ahausp.github.io/Apollo-mission/">4 phương án</a>
+      <a href="https://ahausp.github.io/mayonaka-map/diem_hoi_tu.html" aria-current="page">Điểm hội tụ</a>
+    </nav>
+    <div class="tools">
+      <div class="seg" role="group" aria-label="Cách xem">
+        <button type="button" data-xem="so" aria-pressed="true">Sơ đồ</button>
+        <button type="button" data-xem="ds" aria-pressed="false">Danh sách</button>
+      </div>
+      <button type="button" class="btn" id="gan">Gắn mục</button>
+    </div>
+  </header>
+  <main class="stage" id="stage"><div id="ve"></div><div class="tip" id="tip"></div><div class="ds" id="ds" hidden></div></main>
+  <button type="button" class="btn cach" id="cach">Cách đọc</button>
+  <aside class="panel" id="panel" aria-live="polite"></aside>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+let EMBED = false; try { EMBED = window.self !== window.top; } catch (_) { EMBED = true; }
+document.documentElement.classList.toggle("embedded", EMBED);
+/* Dữ liệu nằm ở file diem_hoi_tu_muc.js cùng thư mục. Trang này chỉ lo phần vẽ. */
+const FILE_DU_LIEU = "diem_hoi_tu_muc.js", SUA_TREN_GITHUB = "https://github.com/Ahausp/mayonaka-map/edit/main/" + FILE_DU_LIEU;
+const KHOA = "mht-hoi-tu-muc";
+const $ = s => document.querySelector(s), esc = t => String(t == null ? "" : t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const LOAI = { truyen: "Trong truyện", doc: "Cách đọc", doan: "Dự đoán", phan: "Phản biện" };
+const KET = { cho: "Đang chờ", dung: "Đã đúng", sai: "Đã sai" };
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let MACH = [], MUC = [], NAY = 0, CUOI = {}, xem = "so", loc = null, chon = null, loiFile = null;
+let nhap = []; try { nhap = JSON.parse(localStorage.getItem(KHOA)) || []; } catch (_) {}
+const luuNhap = () => { try { localStorage.setItem(KHOA, JSON.stringify(nhap)); } catch (_) {} };
+
+window.addEventListener("error", e => { if (e.filename && e.filename.includes(FILE_DU_LIEU)) loiFile = "dòng " + e.lineno + ": " + e.message; });
+const sc = document.createElement("script");
+sc.src = FILE_DU_LIEU + (location.protocol === "file:" ? "" : "?t=" + Math.floor(Date.now() / 60000));   // lấy bản mới sau khi vừa commit
+sc.onload = sc.onerror = () => batDau();
+document.head.append(sc);
+
+function napDuLieu() {
+  MACH = window.MACH || []; NAY = window.CHAP_MOI_NHAT || 0; CUOI = window.DIEM_CUOI || {};
+  const goc = (window.MUC || []).filter(m => m && m.id && MACH.some(x => x.id === m.mach));
+  const co = new Set(goc.map(m => m.id));
+  if (nhap.some(m => co.has(m.id))) { nhap = nhap.filter(m => !co.has(m.id)); luuNhap(); }   // đã có trong file thì bỏ bản nháp
+  MUC = goc.concat(nhap.filter(m => MACH.some(x => x.id === m.mach)).map(m => Object.assign({ nhap: true }, m)));
+  MUC.forEach((m, i) => { m.stt = i; m.so = Number(m.chap) || 0; m.sau = !m.so || m.so > NAY; });
+}
+const mach = id => MACH.find(m => m.id === id);
+const cua = id => MUC.filter(m => m.mach === id).sort(thuTu);
+const thuTu = (a, b) => (a.sau - b.sau) || (a.sau ? ((a.so || 1e6) - (b.so || 1e6)) || a.hang - b.hang : a.so - b.so) || a.stt - b.stt;
+
+/* ===================== Sơ đồ ===================== */
+let COT = [];
+function xepCot() {
+  // Chuyện đã xảy ra: mỗi chap một cột. Chuyện chưa xảy ra: mỗi mục một cột, sau vạch "hiện tại".
+  const qua = [...new Set(MUC.filter(m => !m.sau).map(m => m.so))].sort((a, b) => a - b).map(so => ({ so, muc: MUC.filter(m => !m.sau && m.so === so) }));
+  const t = MUC.filter(m => m.sau), theoMach = MACH.map(x => t.filter(m => m.mach === x.id && !m.so)), xen = [];
+  for (let i = 0; theoMach.some(a => a[i]); i++) theoMach.forEach(a => a[i] && xen.push(a[i]));   // xen kẽ các mạch cho dễ bấm
+  const toi = t.filter(m => m.so).sort((a, b) => a.so - b.so).concat(xen);
+  toi.forEach((m, i) => m.hang = i); qua.forEach(c => c.muc.forEach(m => m.hang = 0));
+  COT = qua.concat(toi.map(m => ({ so: m.so, muc: [m], sau: true })));
+  return qua.length;
+}
+function ve() {
+  const st = $("#stage"), W = st.clientWidth, H = st.clientHeight; if (W < 10 || xem !== "so") return;
+  const soQua = xepCot(), n = MACH.length, N = COT.length, doc = W < 720;      // khung hẹp: thời gian chảy từ trên xuống
+  const dau = doc ? 88 : 132, cuoiKC = doc ? 74 : Math.max(44, Math.min(110, W * .06)), buocToiThieu = doc ? 36 : 18, le = doc ? 190 : Math.max(76, Math.min(110, W * .1));
+  const dai = Math.max(dau + N * buocToiThieu + cuoiKC + le, doc ? 0 : W), rong = doc ? W : Math.max(H, 330);
+  const hetDai = dai - le, truc0 = dau, truc1 = hetDai - cuoiKC;
+  const tam = doc ? 38 + (W - 38) / 2 : rong / 2 + 8, khe = doc ? (W - 38 - 74) / Math.max(1, n - 1) : Math.min(104, (rong - 92) / Math.max(1, n - 1));
+  const t = c => truc0 + (N > 1 ? c / (N - 1) : 0) * (truc1 - truc0);
+  const buoc = N > 1 ? (truc1 - truc0) / (N - 1) : 99;
+  const chum = v => { const u = Math.max(0, Math.min(1, (v - truc0) / (hetDai - truc0))); const k = Math.max(0, (u - .3) / .7); return .5 * (1 + Math.cos(Math.PI * k)); };
+  const vt = (i, v, lech) => { const b = tam + (i - (n - 1) / 2) * khe * chum(v) + (lech || 0); return doc ? [b, v] : [v, b]; };
+  const nay = soQua && soQua < N ? (t(soQua - 1) + t(soQua)) / 2 : null;
+  const f = v => v.toFixed(1), P = [hetDai, tam], diem = (a, b) => doc ? [b, a] : [a, b];
+  const [px, py] = diem(...P), R = doc ? 92 : Math.min(96, rong * .2), [mx, my] = diem(hetDai + R + 16, tam);
+  let s = '<svg id="so" width="' + (doc ? W : dai) + '" height="' + (doc ? dai : rong) + '" role="group" aria-label="Các mạch phân tích chạy theo số chap và gặp nhau ở điểm hội tụ"><defs><radialGradient id="mt" cx=".36" cy=".34" r=".75"><stop offset="0" stop-color="#fffaf0"/><stop offset=".55" stop-color="#d9d3c2"/><stop offset="1" stop-color="#6d6b70"/></radialGradient></defs>';
+  // Mặt Trăng và quỹ đạo ở cuối đường
+  s += '<g><circle cx="' + f(mx) + '" cy="' + f(my) + '" r="' + (R + 16) + '" fill="none" stroke="#ece6d3" stroke-opacity=".35" stroke-dasharray="4 6"/><circle cx="' + f(mx) + '" cy="' + f(my) + '" r="' + R + '" fill="url(#mt)"/>' +
+    [[-.5, -.3, .17], [-.25, .35, .22], [-.62, .18, .1], [.05, -.55, .16]].map(([a, b, r]) => { const [x, y] = doc ? [mx + b * R, my + a * R] : [mx + a * R, my + b * R]; return '<circle cx="' + f(x) + '" cy="' + f(y) + '" r="' + f(r * R) + '" fill="#5d5a5c" fill-opacity=".28"/>'; }).join("") + "</g>";
+  // Vạch số chap
+  COT.forEach((c, i) => {
+    const v = t(i), [x1, y1] = diem(v, doc ? 38 : 36), [x2, y2] = diem(v, doc ? W - 8 : rong - 12);
+    if (!c.sau || c.so) s += '<text x="' + f(doc ? 6 : v) + '" y="' + f(doc ? v + 4 : buoc < 25 ? (i % 2 ? 29 : 16) : 22) + '" text-anchor="' + (doc ? "start" : "middle") + '" font-size="11" fill="#94a0c4">' + c.so + "</text>";
+    s += '<line x1="' + f(x1) + '" y1="' + f(y1) + '" x2="' + f(x2) + '" y2="' + f(y2) + '" stroke="#2a3a72" stroke-opacity=".38"/>';
+  });
+  if (!doc) s += '<text x="12" y="22" font-size="11" fill="#94a0c4">Chap</text>';
+  if (nay) {
+    const [x1, y1] = diem(nay, doc ? 6 : 36), [x2, y2] = diem(nay, doc ? W - 8 : rong - 12);
+    s += '<line x1="' + f(x1) + '" y1="' + f(y1) + '" x2="' + f(x2) + '" y2="' + f(y2) + '" stroke="#f2b84b" stroke-opacity=".7"/>' +
+      '<text x="' + f(doc ? W - 10 : nay + 7) + '" y="' + f(doc ? nay + 17 : rong - 16) + '" text-anchor="' + (doc ? "end" : "start") + '" font-size="11.5" fill="#f2b84b">' + (doc ? "Dưới đây chưa xảy ra" : "Chưa xảy ra") + "</text>";
+  }
+  // Từng mạch
+  MACH.forEach((m, i) => {
+    const d = (a, b) => { let o = ""; for (let v = a; v <= b + .1; v += 8) { const [x, y] = vt(i, Math.min(v, b)); o += (o ? "L" : "M") + f(x) + " " + f(y); } const [x, y] = vt(i, b); return o + "L" + f(x) + " " + f(y); };
+    const a0 = doc ? 46 : 14, giua = nay || hetDai;
+    s += '<g class="mach-g' + (loc === m.id ? " bat" : "") + '" data-mach="' + m.id + '"><path d="' + d(a0, giua) + '" fill="none" stroke="' + m.mau + '" stroke-width="2" stroke-opacity=".85"/>' + (nay ? '<path d="' + d(nay, hetDai) + '" fill="none" stroke="' + m.mau + '" stroke-width="2" stroke-opacity=".7" stroke-dasharray="3 6"/>' : "");
+    const [tx, ty] = vt(i, a0);
+    if (doc) { const w = m.ten.split(" "), g = Math.ceil(w.length / 2); s += '<text class="ten-mach" data-mach="' + m.id + '" text-anchor="middle" style="font-size:10.5px" fill="' + m.mau + '"><tspan x="' + f(tx) + '" y="18">' + esc(w.slice(0, g).join(" ")) + '</tspan><tspan x="' + f(tx) + '" y="32">' + esc(w.slice(g).join(" ")) + "</tspan></text>"; }
+    else s += '<text class="ten-mach" data-mach="' + m.id + '" x="14" y="' + f(ty - 9) + '" fill="' + m.mau + '">' + esc(m.ten) + "</text>";
+    COT.forEach((c, j) => {
+      const o = c.muc.filter(q => q.mach === m.id);
+      o.forEach((q, k) => { const [x, y] = vt(i, t(j), (k - (o.length - 1) / 2) * 25); s += nut(q, m, x, y); });
+    });
+    s += "</g>";
+  });
+  // Điểm gặp nhau
+  s += '<g class="nut" data-cuoi="1" tabindex="0" role="button" aria-label="' + esc(CUOI.ten) + '"><circle cx="' + f(px) + '" cy="' + f(py) + '" r="26" fill="#0c1430" fill-opacity=".01"/><circle cx="' + f(px) + '" cy="' + f(py) + '" r="11" fill="#0c1430" stroke="#ece6d3" stroke-width="2"/><circle cx="' + f(px) + '" cy="' + f(py) + '" r="5" fill="#f2b84b"/><circle class="vong" cx="' + f(px) + '" cy="' + f(py) + '" r="17"/>' +
+    (doc ? '<text x="' + f(px + 24) + '" y="' + f(py - 8) + '" font-size="17" style="font-family:var(--serif)" fill="#ece6d3">' + esc(CUOI.ten) + "</text>"
+         : '<text x="' + f(dai - 14) + '" y="' + f(py - R - 34) + '" text-anchor="end" font-size="21" style="font-family:var(--serif)" fill="#ece6d3">' + esc(CUOI.ten) + "</text>") + "</g></svg>";
+  $("#ve").innerHTML = s; $("#stage").classList.toggle("loc", !!loc);
+  st.style.overflowX = !doc && dai > W ? "auto" : "hidden";
+  toChon();
+}
+function nut(q, m, x, y) {
+  const c = m.mau, X = x.toFixed(1), Y = y.toFixed(1);
+  const hinh = q.loai === "truyen" ? '<circle cx="' + X + '" cy="' + Y + '" r="8" fill="' + c + '"/>'
+    : q.loai === "doc" ? '<circle cx="' + X + '" cy="' + Y + '" r="7.2" fill="#0c1430" stroke="' + c + '" stroke-width="2.4"/>'
+    : q.loai === "phan" ? '<path d="M' + X + " " + (y - 10).toFixed(1) + "l10 10l-10 10l-10-10z" + '" fill="#0c1430" stroke="' + c + '" stroke-width="2.2"/><path d="M' + (x - 3.4).toFixed(1) + " " + (y - 3.4).toFixed(1) + "l6.8 6.8m0-6.8l-6.8 6.8" + '" stroke="' + c + '" stroke-width="2"/>'
+    : q.ket === "dung" ? '<circle cx="' + X + '" cy="' + Y + '" r="8" fill="#0c1430" stroke="#8fe0a8" stroke-width="2"/><path d="M' + (x - 3.6).toFixed(1) + " " + (y + .2).toFixed(1) + "l2.6 2.8l4.8-5.6" + '" fill="none" stroke="#8fe0a8" stroke-width="2.2"/>'
+    : q.ket === "sai" ? '<circle cx="' + X + '" cy="' + Y + '" r="8" fill="#0c1430" stroke="#ffb0a6" stroke-width="2"/><path d="M' + (x - 4).toFixed(1) + " " + Y + 'h8" stroke="#ffb0a6" stroke-width="2.2"/>'
+    : '<circle cx="' + X + '" cy="' + Y + '" r="7.4" fill="#0c1430" stroke="' + c + '" stroke-width="2.2" stroke-dasharray="3 2.8"/>';
+  return '<g class="nut" data-id="' + esc(q.id) + '" tabindex="0" role="button" aria-label="' + esc(tenChap(q) + ": " + q.ten + " (" + LOAI[q.loai] + ")") + '"><circle cx="' + X + '" cy="' + Y + '" r="13" fill="#0c1430" fill-opacity=".01"/>' + hinh + '<circle class="vong" cx="' + X + '" cy="' + Y + '" r="13"/></g>';
+}
+const tenChap = q => q.so ? "Chap " + q.so : (q.moc || "Chưa xảy ra");
+function toChon() {
+  document.querySelectorAll("#ve .nut").forEach(g => g.classList.toggle("chon", !!chon && (g.dataset.id === chon || (chon === "*" && !!g.dataset.cuoi))));
+}
+const tip = $("#tip");
+function hienTip(g) {
+  const q = MUC.find(m => m.id === g.dataset.id), r = g.getBoundingClientRect(), s = $("#stage").getBoundingClientRect(), st = $("#stage");
+  tip.innerHTML = q ? "<small>" + esc(tenChap(q)) + "</small>" + esc(q.ten) : esc(CUOI.ngan);
+  const x = r.left - s.left + st.scrollLeft + r.width / 2, y = r.top - s.top + st.scrollTop, w = tip.offsetWidth, h = tip.offsetHeight;
+  tip.style.left = Math.max(st.scrollLeft + 6, Math.min(st.scrollLeft + s.width - w - 6, x - w / 2)) + "px";
+  tip.style.top = (y - h - 8 > st.scrollTop ? y - h - 8 : y + r.height + 8) + "px";
+  tip.classList.add("on");
+}
+$("#ve").addEventListener("pointerover", e => { const g = e.target.closest(".nut"); if (g && e.pointerType !== "touch") hienTip(g); });
+$("#ve").addEventListener("pointerout", () => tip.classList.remove("on"));
+$("#ve").addEventListener("focusin", e => { const g = e.target.closest(".nut"); if (g && g.matches(":focus-visible")) hienTip(g); });
+$("#ve").addEventListener("focusout", () => tip.classList.remove("on"));
+function bam(e) {
+  tip.classList.remove("on");
+  const g = e.target.closest(".nut"), t = e.target.closest(".ten-mach");
+  if (g) return g.dataset.cuoi ? moCuoi(true) : moMuc(g.dataset.id, true);
+  if (t) return moMach(t.dataset.mach, true);
+  if (loc) { loc = null; $("#stage").classList.remove("loc"); }
+}
+$("#ve").addEventListener("click", bam);
+$("#ve").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); bam(e); } });
+
+/* ===================== Danh sách ===================== */
+function veDanhSach() {
+  $("#ds").innerHTML = MACH.map(m => '<h2 style="--c:' + m.mau + '">' + esc(m.ten) + "</h2><p>" + esc(m.ta) + "</p>" + cua(m.id).map(q => '<button type="button" class="dong" data-muc="' + esc(q.id) + '" style="--c:' + m.mau + '"><span class="so">' + (q.so || "<small>" + esc(q.moc || "Sắp tới") + "</small>") + "</span><span><b>" + esc(q.ten) + "</b><p>" + esc(q.tom) + "</p>" + nhanLoai(q) + "</span></button>").join("")).join("");
+}
+$("#ds").addEventListener("click", e => { const b = e.target.closest("[data-muc]"); if (b) moMuc(b.dataset.muc, true); });
+function doiXem(x) {
+  xem = x; document.querySelectorAll("[data-xem]").forEach(b => b.setAttribute("aria-pressed", b.dataset.xem === x));
+  $("#ds").hidden = x !== "ds"; $("#ve").hidden = x !== "so"; $("#stage").scrollTo(0, 0); $("#stage").style.overflowX = "hidden";
+  x === "so" ? ve() : veDanhSach();
+}
+document.querySelectorAll("[data-xem]").forEach(b => b.addEventListener("click", () => doiXem(b.dataset.xem)));
+
+/* ===================== Khung đọc ===================== */
+const panel = $("#panel");
+function khung(html, mo) { panel.innerHTML = '<button type="button" class="dongx" aria-label="Đóng" data-dong="1">✕</button>' + html; panel.scrollTop = 0; if (mo) panel.classList.add("mo"); }
+const nhanLoai = q => '<span class="nhan ' + q.loai + '">' + LOAI[q.loai] + "</span>" + (q.loai === "doan" ? '<span class="nhan ' + (q.ket || "cho") + '">' + KET[q.ket || "cho"] + "</span>" : "") + (q.nhap ? '<span class="nhan">Chỉ có trên máy này</span>' : "");
+const http = u => /^https?:\/\//i.test(u || "");
+const doanVan = t => esc(t).split("\n").filter(Boolean).map(x => "<p>" + x + "</p>").join("");
+const lienKet = o => http(o.lk) ? '<a class="doc" href="' + esc(o.lk) + '"' + (/^https:\/\/ahausp\.github\.io\//i.test(o.lk) ? "" : ' target="_blank" rel="noopener"') + ">" + esc(o.lkTen || "Đọc bài đầy đủ") + "</a>" : "";
+function nho(h) { try { history.replaceState(null, "", h ? "#" + h : location.pathname + location.search); } catch (_) {} }
+function sang(id) { loc = id; document.querySelectorAll("#ve .mach-g").forEach(g => g.classList.toggle("bat", g.dataset.mach === id)); $("#stage").classList.toggle("loc", !!id); }
+
+const mau = (l, k) => '<svg width="24" height="22" aria-hidden="true">' + nut({ id: "", loai: l, ket: k, ten: "" }, { mau: "#ece6d3" }, 12, 11).replace(/<g[^>]*>/, "<g>") + "</svg>";
+function moDau(mo) {
+  chon = null; sang(null); toChon();
+  khung("<h2>Các manh mối đang dẫn về đâu</h2>" +
+    "<p>Mỗi đường là một mạch phân tích, chạy theo số chap. Càng về cuối, các đường càng sát nhau: nếu cách đọc ở đây đúng, chúng gặp nhau ở cùng một người.</p>" +
+    '<ul class="lm">' + MACH.map(m => '<li><button type="button" data-mo="' + m.id + '" style="--c:' + m.mau + '"><i></i><b>' + esc(m.ten) + "</b><span>" + cua(m.id).length + " mục</span></button></li>").join("") + "</ul>" +
+    '<div class="hang"><button type="button" class="btn main" data-cuoi="1">Xem điểm hội tụ</button></div>' +
+    '<h3>Ký hiệu</h3><div class="kh">' + mau("truyen") + "<span>Thấy trên trang truyện</span>" + mau("doc") + "<span>Cách đọc, diễn giải</span>" + mau("doan", "cho") + "<span>Dự đoán đang chờ</span>" + mau("doan", "dung") + "<span>Dự đoán đã đúng</span>" + mau("phan") + "<span>Phản biện, bằng chứng ngược</span></div>" +
+    '<p class="phu" style="margin-top:16px">Cập nhật tới chap ' + NAY + ". Đây là phân tích của người đọc, không phải xác nhận của tác giả.</p>", mo);
+}
+function moMach(id, mo) {
+  const m = mach(id); if (!m) return; chon = null; sang(id); toChon(); nho("mach=" + id);
+  khung('<h2 style="color:' + m.mau + '">' + esc(m.ten) + "</h2><p>" + esc(m.ta) + "</p>" + lienKet(m) +
+    '<ul class="lm con" style="margin-top:8px">' + cua(id).map(q => '<li><button type="button" data-muc="' + esc(q.id) + '" style="--c:' + m.mau + '"><span class="so">' + (q.so || "<small>" + esc(q.moc || "Sắp tới") + "</small>") + "</span><span><b style=\"color:var(--moon)\">" + esc(q.ten) + "</b><br>" + LOAI[q.loai] + (q.loai === "doan" ? ", " + KET[q.ket || "cho"].toLowerCase() : "") + "</span></button></li>").join("") + "</ul>" +
+    '<div class="hang"><button type="button" class="btn" data-dau="1">Tất cả các mạch</button></div>', mo);
+}
+function moMuc(id, mo) {
+  const q = MUC.find(m => m.id === id); if (!q) return; const m = mach(q.mach), ds = cua(q.mach), i = ds.indexOf(q);
+  chon = id; sang(q.mach); toChon(); if (!q.nhap) nho("muc=" + id);
+  khung('<button type="button" class="mk" data-mo="' + m.id + '" style="--c:' + m.mau + '">' + esc(m.ten) + "</button><h2>" + esc(q.ten) + "</h2>" +
+    '<p class="phu">' + esc(tenChap(q)) + (q.trang ? ", trang " + esc(q.trang) : "") + "</p>" + nhanLoai(q) + doanVan(q.tom) +
+    (q.bac ? '<p class="bac"><b>Điều gì sẽ bác bỏ</b>' + esc(q.bac) + "</p>" : "") + lienKet(q) +
+    '<div class="hang hai"><button type="button" class="btn"' + (i ? ' data-muc="' + esc(ds[i - 1].id) + '"' : " disabled") + '>Mục trước</button><button type="button" class="btn main" ' + (ds[i + 1] ? 'data-muc="' + esc(ds[i + 1].id) + '">Mục sau' : 'data-cuoi="1">Tới điểm hội tụ') + "</button></div>" +
+    (q.nhap ? '<h3>Mục này mới có trên máy bạn</h3><p class="phu">Muốn người khác cũng đọc được, đưa nó vào file dữ liệu.</p><div class="hang" style="margin-top:4px"><button type="button" class="btn main" data-dua="' + esc(id) + '">Đưa lên cho mọi người</button><button type="button" class="btn" data-sua="' + esc(id) + '">Sửa</button><button type="button" class="btn" data-xoa="' + esc(id) + '">Xóa</button></div>'
+      : '<div class="hang"><button type="button" class="btn" data-chep="muc=' + esc(id) + '">Chép liên kết tới mục này</button></div>'), mo);
+}
+function moCuoi(mo) {
+  chon = "*"; sang(null); toChon(); nho("diem-hoi-tu");
+  khung("<h2>" + esc(CUOI.ten) + "</h2><p>" + esc(CUOI.tom) + '</p><ul class="ve">' + (CUOI.ve || []).map(v => "<li><b>" + esc(v.ten) + '</b><span class="phu">' + esc(v.tu) + "</span></li>").join("") + "</ul>" +
+    "<h3>Nếu một vế sai</h3>" + (CUOI.neuSai || []).map(x => '<p class="bac">' + esc(x) + "</p>").join("") + lienKet(CUOI) +
+    '<h3>Đang chờ truyện trả lời</h3><ul class="lm con">' + MUC.filter(q => q.sau).sort(thuTu).map(q => '<li><button type="button" data-muc="' + esc(q.id) + '" style="--c:' + mach(q.mach).mau + ';grid-template-columns:12px 1fr"><i></i><b>' + esc(q.ten) + "</b></button></li>").join("") + "</ul>" +
+    '<div class="hang"><button type="button" class="btn" data-dau="1">Tất cả các mạch</button><button type="button" class="btn" data-chep="diem-hoi-tu">Chép liên kết</button></div>', mo);
+}
+
+/* ===================== Gắn mục ===================== */
+const khongDau = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "muc";
+function moForm(id) {
+  const q = id ? nhap.find(m => m.id === id) : {}, sel = (o, v) => Object.keys(o).map(k => '<option value="' + k + '"' + (k === v ? " selected" : "") + ">" + esc(o[k]) + "</option>").join("");
+  khung("<h2>" + (id ? "Sửa mục" : "Gắn mục") + '</h2><p class="phu">Mục mới hiện ngay trên sơ đồ của bạn. Bước sau mới đưa lên cho mọi người.</p><form id="f" data-id="' + esc(id || "") + '" novalidate>' +
+    '<label>Tên mục<input name="ten" value="' + esc(q.ten) + '" maxlength="90"></label>' +
+    '<label>Thuộc mạch<select name="mach">' + sel(Object.fromEntries(MACH.map(m => [m.id, m.ten])), q.mach || loc) + "</select></label>" +
+    '<div class="doi"><label>Chap<input name="chap" type="number" min="1" inputmode="numeric" placeholder="trống nếu chưa có" value="' + esc(q.chap) + '"></label><label>Trang truyện<input name="trang" placeholder="17–18" value="' + esc(q.trang) + '"></label></div>' +
+    '<div class="doi"><label>Loại<select name="loai">' + sel(LOAI, q.loai || "truyen") + '</select></label><label data-kq>Kết quả dự đoán<select name="ket">' + sel(KET, q.ket || "cho") + "</select></label></div>" +
+    '<label>Nội dung<textarea name="tom" rows="5">' + esc(q.tom) + "</textarea></label>" +
+    '<label>Điều gì sẽ bác bỏ (không bắt buộc)<textarea name="bac" rows="2">' + esc(q.bac) + "</textarea></label>" +
+    '<label>Link bài viết: Notion, Facebook...<input name="lk" type="url" placeholder="https://" value="' + esc(q.lk) + '"></label>' +
+    '<p class="loi" id="loi" role="alert"></p><div class="hang" style="margin-top:0"><button class="btn main">Lưu mục</button><button type="button" class="btn" data-dau="1">Hủy</button></div></form>', true);
+  const f = $("#f"), kq = () => f.querySelector("[data-kq]").hidden = f.loai.value !== "doan"; f.loai.addEventListener("change", kq); kq(); f.ten.focus();
+}
+panel.addEventListener("submit", e => {
+  e.preventDefault(); const f = e.target, v = k => f[k].value.trim(), loi = x => { $("#loi").textContent = x; };
+  if (!v("ten")) return loi("Mục cần có tên."); if (!v("tom")) return loi("Viết vài câu nội dung để người khác hiểu mục này.");
+  if (v("lk") && !http(v("lk"))) return loi("Link cần bắt đầu bằng https://");
+  const q = { id: f.dataset.id }; if (!q.id) { let g = khongDau(v("ten")), id = g, i = 2; while (MUC.some(m => m.id === id)) id = g + "-" + i++; q.id = id; }
+  q.mach = v("mach"); q.chap = Number(v("chap")) || ""; if (v("trang")) q.trang = v("trang"); q.loai = v("loai"); if (q.loai === "doan") q.ket = v("ket");
+  q.ten = v("ten"); q.tom = v("tom"); if (v("bac")) q.bac = v("bac"); if (v("lk")) q.lk = v("lk");
+  nhap = nhap.filter(m => m.id !== q.id).concat(q); luuNhap(); napDuLieu(); xem === "so" ? ve() : veDanhSach(); moMuc(q.id, true); bao("Đã lưu trên máy này.");
+});
+const maCua = q => "  " + JSON.stringify(q, null, 1).replace(/\n\s*/g, " ").replace(/"(\w+)":/g, "$1:") + ",\n";
+function moDua(id) {
+  const q = nhap.find(m => m.id === id); if (!q) return;
+  khung("<h2>Đưa lên cho mọi người</h2>" + '<ol class="buoc"><li>Chép đoạn mã bên dưới.</li><li>Mở file dữ liệu trên GitHub (cần đăng nhập tài khoản Ahausp).</li><li>Dán vào ngay dưới dòng “DÁN MỤC MỚI VÀO DƯỚI DÒNG NÀY”, rồi bấm Commit changes.</li></ol><pre class="ma" id="ma"></pre>' +
+    '<div class="hang" style="margin-top:0"><button type="button" class="btn main" data-chepma="1">Chép mã</button><a class="btn" style="text-decoration:none;color:inherit" href="' + SUA_TREN_GITHUB + '" target="_blank" rel="noopener">Mở file trên GitHub</a></div>' +
+    '<p class="phu" style="margin-top:14px">Một, hai phút sau khi commit, ai mở trang cũng thấy mục này. Bản trên máy bạn sẽ tự nhường chỗ cho bản trong file.</p><div class="hang"><button type="button" class="btn" data-muc="' + esc(id) + '">Quay lại mục</button></div>', true);
+  $("#ma").textContent = maCua(q);
+}
+async function chep(t, ok) {
+  try { await navigator.clipboard.writeText(t); bao(ok); }
+  catch (_) { const a = document.createElement("textarea"); a.value = t; document.body.append(a); a.select(); let r = false; try { r = document.execCommand("copy"); } catch (_) {} a.remove(); bao(r ? ok : "Trình duyệt chặn sao chép, hãy chọn chữ rồi chép tay."); }
+}
+$("#gan").addEventListener("click", () => moForm());
+$("#cach").addEventListener("click", () => moDau(true));
+panel.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return; const d = b.dataset;
+  if (d.dong) return panel.classList.remove("mo");
+  if (d.muc) return moMuc(d.muc, true); if (d.mo) return moMach(d.mo, true); if (d.cuoi) return moCuoi(true); if (d.dau) { nho(""); return moDau(); }
+  if (d.chep) return chep(location.href.split("#")[0].split("?")[0] + "#" + d.chep, "Đã chép liên kết.");
+  if (d.dua) return moDua(d.dua); if (d.chepma) return chep($("#ma").textContent, "Đã chép mã.");
+  if (d.sua) return moForm(d.sua);
+  if (d.xoa) { if (d.chac) { nhap = nhap.filter(m => m.id !== d.xoa); luuNhap(); napDuLieu(); xem === "so" ? ve() : veDanhSach(); moDau(); return bao("Đã xóa mục."); } d.chac = 1; b.textContent = "Bấm lần nữa để xóa"; }
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape") panel.classList.remove("mo"); });
+document.addEventListener("click", e => { if (!panel.contains(e.target) && e.target.isConnected && !e.target.closest(".nut,.ten-mach,#gan,#cach,.dong")) panel.classList.remove("mo"); });
+let hen; function bao(t) { const o = $("#toast"); o.textContent = t; o.classList.add("on"); clearTimeout(hen); hen = setTimeout(() => o.classList.remove("on"), 2600); }
+
+/* ===================== Mở trang ===================== */
+function theoLink() {
+  const h = location.hash.slice(1), p = new URLSearchParams(h);
+  if (h === "diem-hoi-tu") { moCuoi(true); return true; }
+  if (MUC.some(m => m.id === p.get("muc"))) { moMuc(p.get("muc"), true); return true; }
+  if (mach(p.get("mach"))) { moMach(p.get("mach"), true); return true; }
+}
+function batDau() {
+  if (loiFile || !window.MUC) { khung('<h2>File dữ liệu đang có lỗi</h2><p>Trang chưa đọc được ' + FILE_DU_LIEU + (loiFile ? ", " + esc(loiFile) : "") + '.</p><p>Thường là thiếu dấu phẩy giữa hai mục, hoặc thiếu dấu ngoặc kép. Sửa lại rồi tải lại trang.</p><a class="doc" href="' + SUA_TREN_GITHUB + '" target="_blank" rel="noopener">Mở file trên GitHub</a>', true); return; }
+  napDuLieu(); ve(); if (!theoLink()) moDau();
+  addEventListener("hashchange", theoLink);
+  let r; new ResizeObserver(() => { cancelAnimationFrame(r); r = requestAnimationFrame(() => { ve(); sang(loc); }); }).observe($("#stage"));
+}
+</script>
+</body>
+</html>
