@@ -119,7 +119,8 @@ ol.buoc li{margin-bottom:7px}
   .cach{display:block}
   .embedded .bar{padding-right:50px}
 }
-@media (max-width:719px){
+@media (min-width:620px) and (max-width:830px){.bar{gap:8px 10px}.bar h1{font-size:19px}.chain{font-size:12px}.chain a{padding:4px 0}.chain a+a::before{width:7px;margin:0 5px}.seg button{padding:4px 9px;font-size:12px}.btn{padding:5px 9px;font-size:12px}}
+@media (max-width:619px){
   .bar{flex-wrap:wrap}
   .bar>div:first-child{flex:1}
   .chain{order:3;width:100%;margin:0;font-size:12px}.chain a{padding:2px 0}.chain a+a::before{width:12px;margin:0 6px}
@@ -201,18 +202,18 @@ function xepCot() {
 }
 function ve() {
   const st = $("#stage"), W = st.clientWidth, H = st.clientHeight; if (W < 10 || xem !== "so") return;
-  const soQua = xepCot(), n = MACH.length, N = COT.length, doc = W < 720;      // khung hẹp: thời gian chảy từ trên xuống
-  const dau = doc ? 88 : 132, cuoiKC = doc ? 74 : Math.max(44, Math.min(110, W * .06)), buocToiThieu = doc ? 36 : 18, le = doc ? 190 : Math.max(76, Math.min(110, W * .1));
-  const dai = Math.max(dau + N * buocToiThieu + cuoiKC + le, doc ? 0 : W), rong = doc ? W : Math.max(H, 330);
+  const soQua = xepCot(), n = MACH.length, N = COT.length, doc = W < 620;      // khung hẹp: thời gian chảy từ trên xuống
+  const dau = doc ? 88 : 132, cuoiKC = doc ? 74 : Math.max(44, Math.min(110, W * .06)), buocToiThieu = doc ? 36 : 16, le = doc ? 190 : Math.max(76, Math.min(110, W * .1));
+  const dai = Math.max(dau + N * buocToiThieu + cuoiKC + le, doc ? 0 : W), rong = doc ? W : Math.max(H, 240);
   const hetDai = dai - le, truc0 = dau, truc1 = hetDai - cuoiKC;
-  const tam = doc ? 38 + (W - 38) / 2 : rong / 2 + 8, khe = doc ? (W - 38 - 74) / Math.max(1, n - 1) : Math.min(104, (rong - 92) / Math.max(1, n - 1));
+  const tam = doc ? 38 + (W - 38) / 2 : rong / 2 + (rong < 330 ? 18 : 8), khe = doc ? (W - 38 - 74) / Math.max(1, n - 1) : Math.min(104, (rong - (rong < 330 ? 74 : 92)) / Math.max(1, n - 1));
   const t = c => truc0 + (N > 1 ? c / (N - 1) : 0) * (truc1 - truc0);
   const buoc = N > 1 ? (truc1 - truc0) / (N - 1) : 99;
   const chum = v => { const u = Math.max(0, Math.min(1, (v - truc0) / (hetDai - truc0))); const k = Math.max(0, (u - .3) / .7); return .5 * (1 + Math.cos(Math.PI * k)); };
   const vt = (i, v, lech) => { const b = tam + (i - (n - 1) / 2) * khe * chum(v) + (lech || 0); return doc ? [b, v] : [v, b]; };
   const nay = soQua && soQua < N ? (t(soQua - 1) + t(soQua)) / 2 : null;
   const f = v => v.toFixed(1), P = [hetDai, tam], diem = (a, b) => doc ? [b, a] : [a, b];
-  const [px, py] = diem(...P), R = doc ? 92 : Math.min(96, rong * .2), [mx, my] = diem(hetDai + R + 16, tam);
+  const [px, py] = diem(...P), R = doc ? 92 : Math.min(96, rong * .2 + 4), [mx, my] = diem(hetDai + R + 16, tam);
   let s = '<svg id="so" width="' + (doc ? W : dai) + '" height="' + (doc ? dai : rong) + '" role="group" aria-label="Các mạch phân tích chạy theo số chap và gặp nhau ở điểm hội tụ"><defs><radialGradient id="mt" cx=".36" cy=".34" r=".75"><stop offset="0" stop-color="#fffaf0"/><stop offset=".55" stop-color="#d9d3c2"/><stop offset="1" stop-color="#6d6b70"/></radialGradient></defs>';
   // Mặt Trăng và quỹ đạo ở cuối đường
   s += '<g><circle cx="' + f(mx) + '" cy="' + f(my) + '" r="' + (R + 16) + '" fill="none" stroke="#ece6d3" stroke-opacity=".35" stroke-dasharray="4 6"/><circle cx="' + f(mx) + '" cy="' + f(my) + '" r="' + R + '" fill="url(#mt)"/>' +
